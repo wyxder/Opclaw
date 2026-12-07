@@ -1,21 +1,6 @@
 <div align="center">
 
-# 🚀 企智搭 · 数字伙伴平台（QiZhiDa PartnerPlatform）
-
-**企业级「数字伙伴」编排与治理控制台 —— 把大模型、企业知识、技能/工具与工作流，装配为可上岗、可托付、可审计的岗位数字伙伴。**
-
-</div>
-
----
-
-## 📋 项目简介
-
-**企智搭（QIZHIDA）· 数字伙伴平台** 是一个面向企业组织的 **AI Agent 编排与治理控制面（Control Plane）**。它以「谁在岗、能否托付、如何协同」为中心，将 **大模型 / 企业知识（RAG）/ 技能 / MCP 工具 / 工作流** 装配成 **岗位级数字伙伴（Digital Partner）**，在零信任边界内完成客服、SRE、运维、合规、研发等重复性工作，并把每一次协同留痕为可审计证据。
-
-> 🎯 与「模型广场 / Prompt 玩具 / 裸跑 Agent 控制台」不同：平台以 **岗位（而非个人）** 为单位定义职责、边界、版本与证据；能力统一由 **五中心** 治理，伙伴 **只引用已发布版本**。
-
-**技术栈徽章（一行速览）**
-
+# 🚀Opclaw · 企业数字员工协作平台
 <p align="center">
   <img src="docs/images/badges/react.svg" alt="React 18.3" height="26" />
   <img src="docs/images/badges/typescript.svg" alt="TypeScript 5.5" height="26" />
@@ -32,8 +17,9 @@
   <img src="docs/images/badges/docker.svg" alt="Docker Compose" height="26" />
   <img src="docs/images/badges/license.svg" alt="License AGPL-3.0" height="26" />
 </p>
+企业级「数字伙伴」编排与治理控制台 —— 把大模型、企业知识、技能/工具与工作流，装配为可上岗、可托付、可审计的岗位数字伙伴。
 
----
+</div>
 
 ## 🛠️ 技术栈
 

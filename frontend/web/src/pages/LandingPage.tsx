@@ -2,12 +2,9 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, ArrowUpRight, ArrowUp, BookOpen, Bot, Building2,
-  CircleDollarSign, Gauge, Layers, Menu, Moon, Quote, Radar, ShieldCheck, Sparkles,
+  CircleDollarSign, Layers, Menu, Moon, Quote, Radar, ShieldCheck, Sparkles,
   Star, Sun, Users, Workflow, Wrench, X as CloseIcon,
 } from 'lucide-react';
-import {
-  Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis,
-} from 'recharts';
 import { Avatar } from '@qzda/web-ui';
 import { cn } from '@qzda/web-utils';
 import { BrandLogo } from '@/components/brand';
@@ -31,86 +28,12 @@ const HERO_STATS = [
   { value: '0', label: '默认信任' },
 ];
 
-/** 跑马灯：真实图表 + 特色功能 + 行动呼吁 */
-type MetricCard = {
-  icon: typeof Bot;
-  feature: string;
-  title: string;
-  desc: string;
-  value: string;
-  unit: string;
-  delta: string;
-  trend: 'up' | 'down';
-  chart: 'area' | 'bar' | 'line';
-  data: { name: string; v: number }[];
-  accent: string;
-};
-
-const METRIC_CARDS: MetricCard[] = [
-  {
-    icon: Bot,
-    feature: '数字伙伴 · 专家协作',
-    title: '协作效率',
-    desc: '多伙伴同台协作，上下文连续不中断。',
-    value: '38%',
-    unit: '效率提升',
-    delta: '+38%',
-    trend: 'up',
-    chart: 'area',
-    data: [
-      { name: '1月', v: 12 }, { name: '2月', v: 18 }, { name: '3月', v: 16 },
-      { name: '4月', v: 24 }, { name: '5月', v: 31 }, { name: '6月', v: 38 },
-    ],
-    accent: '#4f46e5',
-  },
-  {
-    icon: ShieldCheck,
-    feature: '零信任 · 审计中心',
-    title: '审计覆盖',
-    desc: '敏感操作全链路留痕，可检索可复核。',
-    value: '100%',
-    unit: '审计覆盖',
-    delta: '0 遗漏',
-    trend: 'up',
-    chart: 'bar',
-    data: [
-      { name: '身份', v: 88 }, { name: '权限', v: 92 }, { name: '执行', v: 96 },
-      { name: '数据', v: 99 }, { name: '复核', v: 100 },
-    ],
-    accent: '#6d28d9',
-  },
-  {
-    icon: Wrench,
-    feature: '技能中心 · 岗位包',
-    title: '技能装配',
-    desc: '岗位包一键装配，开箱即用免配置。',
-    value: '12×',
-    unit: '交付提速',
-    delta: '+12x',
-    trend: 'up',
-    chart: 'line',
-    data: [
-      { name: 'W1', v: 1 }, { name: 'W2', v: 3 }, { name: 'W3', v: 5 },
-      { name: 'W4', v: 8 }, { name: 'W5', v: 10 }, { name: 'W6', v: 12 },
-    ],
-    accent: '#ff7a1b',
-  },
-  {
-    icon: CircleDollarSign,
-    feature: '模型服务 · 成本治理',
-    title: '执行成本',
-    desc: '多模型路由与用量配额，成本可治理。',
-    value: '27%',
-    unit: '成本下降',
-    delta: '-27%',
-    trend: 'down',
-    chart: 'area',
-    data: [
-      { name: '1月', v: 40 }, { name: '2月', v: 36 }, { name: '3月', v: 33 },
-      { name: '4月', v: 30 }, { name: '5月', v: 28 }, { name: '6月', v: 27 },
-    ],
-    accent: '#0ea5e9',
-  },
+/** 单行跑马灯：产品功能亮点 + 行动呼吁 */
+const HIGHLIGHT_ITEMS = [
+  { icon: Bot, title: '数字伙伴 · 专家协作', metric: '效率提升 38%', desc: '多伙伴同台协作，上下文连续不中断', accent: '#4f46e5' },
+  { icon: ShieldCheck, title: '零信任 · 审计中心', metric: '审计覆盖 100%', desc: '敏感操作全链路留痕，可检索可复核', accent: '#6d28d9' },
+  { icon: Wrench, title: '技能中心 · 岗位包', metric: '装配提速 12×', desc: '岗位包一键装配，开箱即用免配置', accent: '#ff7a1b' },
+  { icon: CircleDollarSign, title: '模型服务 · 成本治理', metric: '成本下降 27%', desc: '多模型路由与用量配额，成本可治理', accent: '#0ea5e9' },
 ];
 
 const PERSONAS = [
@@ -405,77 +328,6 @@ function HeroVisual() {
   );
 }
 
-const CHART_GRID = 'var(--border)';
-
-/** 跑马灯里的真实迷你图表（面积 / 柱状 / 折线） */
-function MiniChart({
-  chart,
-  data,
-  accent,
-  id,
-}: {
-  chart: 'area' | 'bar' | 'line';
-  data: { name: string; v: number }[];
-  accent: string;
-  id: string;
-}) {
-  const tooltip = (
-    <Tooltip
-      cursor={false}
-      contentStyle={{
-        borderRadius: 10,
-        border: '1px solid var(--border)',
-        background: 'var(--surface-1)',
-        fontSize: 11,
-        boxShadow: 'var(--shadow-lg)',
-      }}
-      labelStyle={{ display: 'none' }}
-      itemStyle={{ color: 'var(--text)' }}
-    />
-  );
-
-  return (
-    <div className="mt-2 h-24 w-full" aria-hidden="true">
-      <ResponsiveContainer width="100%" height="100%">
-        {chart === 'bar' ? (
-          <BarChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID} />
-            <XAxis dataKey="name" hide />
-            {tooltip}
-            <Bar dataKey="v" radius={[4, 4, 0, 0]} fill={accent} isAnimationActive={false} />
-          </BarChart>
-        ) : chart === 'line' ? (
-          <LineChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: 4 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID} />
-            <XAxis dataKey="name" hide />
-            {tooltip}
-            <Line type="monotone" dataKey="v" stroke={accent} strokeWidth={2.5} dot={false} isAnimationActive={false} />
-          </LineChart>
-        ) : (
-          <AreaChart data={data} margin={{ top: 6, right: 4, bottom: 0, left: 4 }}>
-            <defs>
-              <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={accent} stopOpacity={0.45} />
-                <stop offset="100%" stopColor={accent} stopOpacity={0.02} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={CHART_GRID} />
-            <XAxis dataKey="name" hide />
-            {tooltip}
-            <Area
-              type="monotone"
-              dataKey="v"
-              stroke={accent}
-              strokeWidth={2.5}
-              fill={`url(#${id})`}
-              isAnimationActive={false}
-            />
-          </AreaChart>
-        )}
-      </ResponsiveContainer>
-    </div>
-  );
-}
 
 /** 用户评价轮播卡片 */
 function TestimonialCard({ item }: { item: (typeof TESTIMONIALS)[number] }) {
@@ -664,58 +516,33 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ================= 能力数据带（跑马灯 · 功能亮点 + 行动呼吁） ================= */}
-      <section className="relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface-2)] py-6">
-        <div className="lp-marquee">
+      {/* ================= 能力亮点（单行跑马灯） ================= */}
+      <section className="relative overflow-hidden border-y border-[var(--border)] bg-[var(--surface-2)] py-1">
+        <div className="lp-marquee" aria-label="产品功能亮点">
           <div className="lp-marquee-track">
             {[
-              ...METRIC_CARDS, ...METRIC_CARDS, ...METRIC_CARDS, ...METRIC_CARDS,
-            ].map((card, i) => {
-              const Icon = card.icon;
+              ...HIGHLIGHT_ITEMS, ...HIGHLIGHT_ITEMS, ...HIGHLIGHT_ITEMS, ...HIGHLIGHT_ITEMS,
+            ].map((item, i) => {
+              const Icon = item.icon;
               return (
-                <article
-                  key={`${card.title}-${i}`}
-                  className="mx-2.5 w-[300px] shrink-0 rounded-2xl border border-[var(--border)] bg-[var(--surface-1)] p-4 shadow-[var(--shadow-sm)] transition-colors hover:border-[var(--brand)]"
+                <div
+                  key={`${item.title}-${i}`}
+                  className="flex shrink-0 items-center gap-3 whitespace-nowrap px-5 py-3 text-[13px]"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--brand-light)] text-[var(--brand)]">
-                        <Icon className="h-4 w-4" />
-                      </span>
-                      <div className="min-w-0">
-                        <div className="truncate text-sm font-bold">{card.feature}</div>
-                        <div className="truncate text-[10px] uppercase tracking-wider text-[var(--text-muted)]">{card.title}</div>
-                      </div>
-                    </div>
-                    <span
-                      className={cn(
-                        'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold',
-                        card.trend === 'up'
-                          ? 'bg-[var(--brand-light)] text-[var(--brand)]'
-                          : 'bg-[var(--info-bg)] text-[var(--info)]',
-                      )}
-                    >
-                      {card.delta}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex items-end gap-1.5">
-                    <span className="text-2xl font-black tracking-tight" style={{ color: card.accent }}>{card.value}</span>
-                    <span className="pb-1 text-[10px] text-[var(--text-muted)]">{card.unit}</span>
-                  </div>
-
-                  <MiniChart id={`metric-grad-${i}`} chart={card.chart} data={card.data} accent={card.accent} />
-
-                  <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--border)] pt-2">
-                    <p className="truncate text-[11px] text-[var(--text-secondary)]">{card.desc}</p>
-                    <Link
-                      to="/login"
-                      className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[var(--brand)] hover:underline"
-                    >
-                      立即使用 <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  </div>
-                </article>
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[var(--brand-light)] text-[var(--brand)]">
+                    <Icon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="font-bold text-[var(--text)]">{item.title}</span>
+                  <span className="font-bold" style={{ color: item.accent }}>{item.metric}</span>
+                  <span className="hidden text-[var(--text-secondary)] sm:inline">— {item.desc}</span>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-0.5 font-bold text-[var(--brand)] hover:underline"
+                  >
+                    立即使用 <ArrowRight className="h-3 w-3" />
+                  </Link>
+                  <span className="ml-2 h-4 w-px shrink-0 bg-[var(--border)]" aria-hidden="true" />
+                </div>
               );
             })}
           </div>
