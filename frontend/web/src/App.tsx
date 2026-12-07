@@ -7,6 +7,7 @@ import { ErrorBoundary, RouteErrorBoundary } from './components/ErrorBoundary';
 import { NotFound } from './pages/NotFound';
 import { useAuthStore } from './stores/authStore';
 
+const LandingPage = lazy(() => import('./pages/LandingPage'));
 const LoginPage = lazy(() => import('./auth/LoginPage'));
 const OidcCallbackPage = lazy(() => import('./auth/OidcCallbackPage'));
 const Home = lazy(() => import('./features/dashboard/HomePage'));
@@ -60,6 +61,7 @@ export default function App() {
       <a href="#main-content" className="skip-link">跳转到主内容</a>
       <Suspense fallback={<PageFallback />}>
         <Routes>
+          <Route path="/welcome" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
           <Route path="/login" element={<ErrorBoundary><LoginPage /></ErrorBoundary>} />
           <Route path="/login/oidc/callback" element={<ErrorBoundary><OidcCallbackPage /></ErrorBoundary>} />
           <Route path="/copilot/share/:token" element={<ErrorBoundary><CopilotShare /></ErrorBoundary>} />

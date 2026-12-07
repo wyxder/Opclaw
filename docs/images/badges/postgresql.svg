@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="115" height="28" role="img" aria-label="PostgreSQL: 16">
+  <title>PostgreSQL: 16</title>
+  <rect width="115" height="28" rx="5" fill="#3f3f46"/>
+  <rect x="85" width="30" height="28" rx="5" fill="#4169E1"/>
+  <rect x="85" width="5" height="28" fill="#4169E1"/>
+  <text x="42.5" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">PostgreSQL</text>
+  <text x="100.0" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">16</text>
+</svg>

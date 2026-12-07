@@ -4,7 +4,7 @@
  * - 左侧 200px Sidebar（按角色分语义导航 + 用户菜单）
  * - 用户信息在左下角
  */
-import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -192,7 +192,7 @@ export function AppLayout() {
           <Menu className="h-4 w-4" />
         </button>
 
-        <NavLink to="/home" className="flex items-center gap-2 text-[var(--text)]">
+        <Link to="/welcome" className="flex items-center gap-2 text-[var(--text)]" title="返回官网宣传页">
           <BrandLogo className="h-7 w-7 shrink-0" />
           {!sidebarCollapsed && (
             <span className="hidden leading-[1.15] sm:flex sm:flex-col">
@@ -200,7 +200,7 @@ export function AppLayout() {
               <span className="text-[10px] font-medium text-[var(--text-muted)]">{t('app.subtitle')}</span>
             </span>
           )}
-        </NavLink>
+        </Link>
 
         <div ref={workspaceMenuRef} className="relative hidden sm:block">
           <button

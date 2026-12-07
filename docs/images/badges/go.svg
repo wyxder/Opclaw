@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="74" height="28" role="img" aria-label="Go: 1.25">
+  <title>Go: 1.25</title>
+  <rect width="74" height="28" rx="5" fill="#3f3f46"/>
+  <rect x="30" width="44" height="28" rx="5" fill="#00ADD8"/>
+  <rect x="30" width="5" height="28" fill="#00ADD8"/>
+  <text x="15.0" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">Go</text>
+  <text x="52.0" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#04252b">1.25</text>
+</svg>

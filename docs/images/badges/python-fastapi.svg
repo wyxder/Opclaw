@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="157" height="28" role="img" aria-label="Python FastAPI: 3.13">
+  <title>Python FastAPI: 3.13</title>
+  <rect width="157" height="28" rx="5" fill="#3f3f46"/>
+  <rect x="113" width="44" height="28" rx="5" fill="#3776AB"/>
+  <rect x="113" width="5" height="28" fill="#3776AB"/>
+  <text x="56.5" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">Python FastAPI</text>
+  <text x="135.0" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">3.13</text>
+</svg>

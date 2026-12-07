@@ -1,0 +1,327 @@
+/* 官网宣传页 · 动效与视觉装饰
+   仅作用于 .lp-* 命名空间，避免污染平台内部样式 */
+
+.lp-root {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+.lp-section {
+  scroll-margin-top: 92px;
+}
+
+/* ---------- Hero 背景 ---------- */
+.lp-hero-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 55%, transparent) 1px, transparent 1px);
+  background-size: 46px 46px;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 0%, #000 38%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 0%, #000 38%, transparent 100%);
+}
+
+.lp-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(72px);
+  opacity: 0.34;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.lp-blob--a {
+  width: 440px;
+  height: 440px;
+  top: -140px;
+  right: -100px;
+  background: radial-gradient(circle at 30% 30%, #6d28d9, transparent 66%);
+  animation: lpFloatA 15s ease-in-out infinite;
+}
+
+.lp-blob--b {
+  width: 380px;
+  height: 380px;
+  bottom: -150px;
+  left: -110px;
+  background: radial-gradient(circle at 60% 40%, #ff7a1b, transparent 66%);
+  animation: lpFloatB 18s ease-in-out infinite;
+}
+
+@keyframes lpFloatA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-26px, 30px, 0) scale(1.08); }
+}
+
+@keyframes lpFloatB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -26px, 0) scale(1.06); }
+}
+
+/* ---------- 渐变动效文字 ---------- */
+.lp-gradient-text {
+  background: linear-gradient(100deg, #6d28d9 0%, #8b5cf6 24%, #ff7a1b 52%, #6d28d9 82%);
+  background-size: 230% 230%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lpGradient 7s ease infinite;
+}
+
+@keyframes lpGradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* ---------- 滚动进场 ---------- */
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.3, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.lp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---------- 卡片悬浮动效（位移 + 光晕，不使用缩放点击） ---------- */
+.lp-card {
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.7, 0.3, 1),
+    box-shadow 0.35s ease,
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+
+.lp-card:hover {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--brand) 42%, var(--border));
+  box-shadow: 0 26px 52px -22px rgba(109, 40, 217, 0.42);
+}
+
+/* ---------- 高光扫过 ---------- */
+.lp-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.lp-shine::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -60%;
+  width: 42%;
+  height: 200%;
+  transform: rotate(18deg) translateX(-140%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: transform 0.75s ease;
+  pointer-events: none;
+}
+
+.lp-shine:hover::after {
+  transform: rotate(18deg) translateX(420%);
+}
+
+/* ---------- 跑马灯 ---------- */
+.lp-marquee {
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.lp-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: lpMarquee 34s linear infinite;
+}
+
+.lp-marquee:hover .lp-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes lpMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ---------- 轮播 ---------- */
+.lp-carousel-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.3, 1);
+  pointer-events: none;
+}
+
+.lp-carousel-slide.is-active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+/* ---------- 漂浮 ---------- */
+.lp-float {
+  animation: lpFloatY 6s ease-in-out infinite;
+}
+
+.lp-float-slow {
+  animation: lpFloatY 8.5s ease-in-out infinite;
+}
+
+@keyframes lpFloatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* ---------- 输入中打字点 ---------- */
+.lp-typing span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 9999px;
+  background: var(--brand);
+  animation: lpTyping 1.2s ease-in-out infinite;
+}
+
+.lp-typing span:nth-child(2) { animation-delay: 0.15s; }
+.lp-typing span:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes lpTyping {
+  0%, 60%, 100% { opacity: 0.28; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* ---------- 主题按钮彩虹渐变 ---------- */
+.lp-theme-wrap {
+  position: relative;
+  display: inline-flex;
+  padding: 1.5px;
+  border-radius: 10px;
+}
+
+.lp-rainbow-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: conic-gradient(from 0deg, #f87171, #fbbf24, #34d399, #38bdf8, #a78bfa, #f472b6, #f87171);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: lpHue 5s linear infinite;
+}
+
+.lp-theme-wrap:hover .lp-rainbow-ring,
+.lp-theme-wrap.is-on .lp-rainbow-ring {
+  opacity: 1;
+}
+
+.lp-theme-btn {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes lpHue {
+  to { filter: hue-rotate(360deg); }
+}
+
+/* ---------- 表格首列吸附 ---------- */
+.lp-table-sticky {
+  position: sticky;
+  left: 0;
+  z-index: 10;
+}
+
+/* ---------- 用户评价：双向跑马灯（上排向右、下排向左） ---------- */
+.lp-marquee-track--reverse {
+  animation-direction: reverse;
+}
+
+/* ---------- 特色功能卡片：流光描边 + 光晕 + 图标浮转 ---------- */
+.lp-feature::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, transparent 18%, var(--brand) 42%, #ff7a1b 54%, transparent 78%);
+  background-size: 240% 100%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  animation: lpBorderFlow 3.2s linear infinite;
+  pointer-events: none;
+}
+
+.lp-feature:hover::before {
+  opacity: 1;
+}
+
+@keyframes lpBorderFlow {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+
+.lp-feature__glow {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(109, 40, 217, 0.32), transparent 68%);
+  filter: blur(40px);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  pointer-events: none;
+}
+
+.lp-feature:hover .lp-feature__glow {
+  opacity: 1;
+}
+
+.lp-feature__icon {
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.3, 1), box-shadow 0.45s ease;
+}
+
+.lp-feature:hover .lp-feature__icon {
+  transform: translateY(-4px) rotate(-6deg);
+  box-shadow: 0 16px 30px -12px rgba(109, 40, 217, 0.85);
+}
+
+/* ---------- 无障碍：减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .lp-blob,
+  .lp-float,
+  .lp-float-slow,
+  .lp-marquee-track,
+  .lp-gradient-text,
+  .lp-rainbow-ring,
+  .lp-typing span,
+  .lp-feature::before {
+    animation: none !important;
+  }
+
+  .lp-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .lp-carousel-slide {
+    transition: opacity 0.2s ease;
+  }
+
+  .lp-card:hover,
+  .lp-feature:hover .lp-feature__icon {
+    transform: none;
+  }
+}

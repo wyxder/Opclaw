@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/stores/authStore';
 import { useApiMutation } from '@/services/query';
 import { getApiClient } from '@qzda/web-api';
@@ -76,6 +76,16 @@ export default function LoginPage() {
 
   return (
     <div className="grid h-screen w-screen place-items-center bg-[var(--bg-elevated)] px-4">
+      {/* 左上角品牌图标：返回官网宣传页 */}
+      <Link
+        to="/welcome"
+        className="absolute left-6 top-6 flex items-center gap-2 text-[var(--text)]"
+        title="返回官网宣传页"
+      >
+        <BrandLogo className="h-7 w-7" />
+        <span className="hidden text-sm font-bold sm:inline">企智搭</span>
+      </Link>
+
       {/* 主题切换按钮 */}
       <button
         onClick={toggleTheme}

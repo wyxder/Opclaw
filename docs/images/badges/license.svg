@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="135" height="28" role="img" aria-label="License: AGPL-3.0">
+  <title>License: AGPL-3.0</title>
+  <rect width="135" height="28" rx="5" fill="#3f3f46"/>
+  <rect x="64" width="71" height="28" rx="5" fill="#2563EB"/>
+  <rect x="64" width="5" height="28" fill="#2563EB"/>
+  <text x="32.0" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">License</text>
+  <text x="99.5" y="14" text-anchor="middle" dominant-baseline="central" font-family="ui-sans-serif,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" font-weight="600" fill="#ffffff">AGPL-3.0</text>
+</svg>
