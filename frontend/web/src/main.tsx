@@ -11,7 +11,12 @@ import { queryClient } from './lib/queryClient';
 import './styles/global.css';
 
 if (isDemoApiMode()) {
-  await loadDemoHandler();
+  try {
+    await loadDemoHandler();
+  } catch (err) {
+    // 演示 mock 加载失败不应阻断整页渲染（落地页等无需后端即可展示）
+    console.error('[demo] loadDemoHandler failed:', err);
+  }
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

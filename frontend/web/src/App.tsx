@@ -61,6 +61,8 @@ export default function App() {
       <a href="#main-content" className="skip-link">跳转到主内容</a>
       <Suspense fallback={<PageFallback />}>
         <Routes>
+          <Route path="/" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
+
           <Route path="/welcome" element={<ErrorBoundary><LandingPage /></ErrorBoundary>} />
           <Route path="/login" element={<ErrorBoundary><LoginPage /></ErrorBoundary>} />
           <Route path="/login/oidc/callback" element={<ErrorBoundary><OidcCallbackPage /></ErrorBoundary>} />
