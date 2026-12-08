@@ -76,7 +76,7 @@ export default function App() {
               </ProtectedRoute>
             }
           >
-            <Route index element={<Navigate to="/home" replace />} />
+
             <Route path="/home" element={<ProtectedRoute roles={['user', 'admin', 'auditor']}><ErrorBoundary><Home /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/copilot" element={<ProtectedRoute roles={['user', 'admin', 'auditor']}><ErrorBoundary><Copilot /></ErrorBoundary></ProtectedRoute>} />
             <Route path="/copilot/:id" element={<ProtectedRoute roles={['user', 'admin', 'auditor']}><ErrorBoundary><Copilot /></ErrorBoundary></ProtectedRoute>} />
