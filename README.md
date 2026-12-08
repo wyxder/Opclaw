@@ -18,7 +18,7 @@
   <img src="docs/images/badges/license.svg" alt="License AGPL-3.0" height="26" />
 </p><img width="2104" height="1100" alt="image" src="https://github.com/user-attachments/assets/64b00d99-15e7-4312-ad6c-39a396f1d796" />
 
-企业级「数字伙伴」编排与治理控制台 —— 把大模型、企业知识、技能/工具与工作流，装配为可上岗、可托付、可审计的岗位数字伙伴。
+一款把大模型、企业知识、技能/工具与工作流，装配为可上岗、可托付、可审计的企业数字员工伙伴。
 
 </div>
 
