@@ -1,5 +1,5 @@
 #!/bin/bash
-# Restart the QiZhiDa · PartnerPlatform dev stack via launchd supervisor.
+# Restart the Opclaw · OPC Digital Employee Platform dev stack via launchd supervisor.
 # Use this instead of `pkill bin/qzda-app` — supervisor will respawn instantly.
 #
 # Usage:

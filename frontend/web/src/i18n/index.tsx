@@ -10,10 +10,10 @@ export type Locale = 'zh-CN' | 'en-US';
 type Dict = Record<string, string>;
 
 const zh: Dict = {
-  'app.title': '企智搭 · 数字伙伴平台',
-  'app.name': '企智搭',
-  'app.subtitle': '数字伙伴平台',
-  'app.shortName': 'QZD',
+  'app.title': 'OPC数字员工协作平台',
+  'app.name': 'Opclaw',
+  'app.subtitle': '数字员工协作平台',
+  'app.shortName': 'OPC',
   'nav.home': '运营总览',
   'nav.copilot': '专家协作',
   'nav.copilot.auditor': '协作记录',
@@ -180,10 +180,10 @@ const zh: Dict = {
 };
 
 const en: Dict = {
-  'app.title': 'QiZhiDa · PartnerPlatform',
-  'app.name': 'QiZhiDa',
-  'app.subtitle': 'PartnerPlatform',
-  'app.shortName': 'QZD',
+  'app.title': 'OPC数字员工协作平台',
+  'app.name': 'Opclaw',
+  'app.subtitle': 'Digital Employee Platform',
+  'app.shortName': 'OPC',
   'nav.home': 'Overview',
   'nav.copilot': 'Workbench',
   'nav.copilot.auditor': 'Collab Log',
@@ -370,7 +370,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   });
 
   useEffect(() => {
-    try { localStorage.setItem('de-locale', locale); } catch {}
+    try { localStorage.setItem('de-locale', locale); } catch { }
   }, [locale]);
 
   const t = (key: string, fallback?: string): string => {
@@ -382,6 +382,6 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
 export function useT() {
   const ctx = useContext(Ctx);
-  if (!ctx) return { locale: 'zh-CN' as Locale, t: (k: string) => k, setLocale: () => {} };
+  if (!ctx) return { locale: 'zh-CN' as Locale, t: (k: string) => k, setLocale: () => { } };
   return ctx;
 }

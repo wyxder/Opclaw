@@ -83,7 +83,7 @@ export default function LoginPage() {
         title="返回官网宣传页"
       >
         <BrandLogo className="h-7 w-7" />
-        <span className="hidden text-sm font-bold sm:inline">企智搭</span>
+        <span className="hidden text-sm font-bold sm:inline">Opclaw</span>
       </Link>
 
       {/* 主题切换按钮 */}
@@ -107,11 +107,11 @@ export default function LoginPage() {
                 <BrandLogo className="h-8 w-8" />
               </div>
               <div className="min-w-0">
-                <div className="text-[22px] font-bold leading-none tracking-tight">企智搭</div>
+                <div className="text-[22px] font-bold leading-none tracking-tight">Opclaw</div>
                 <div className="mt-1.5 flex items-center text-[12px] text-white/80">
-                  <span className="font-semibold tracking-[0.22em] text-[#FFC58A]">QIZHIDA</span>
+                  <span className="font-semibold tracking-[0.22em] text-[#FFC58A]">OPCLAW</span>
                   <span className="mx-1.5 text-white/40">·</span>
-                  <span>数字伙伴平台</span>
+                  <span>数字员工协作平台</span>
                 </div>
               </div>
             </div>
@@ -156,7 +156,7 @@ export default function LoginPage() {
             <div className="flex h-9 w-9 items-center justify-center">
               <BrandLogo className="h-9 w-9" />
             </div>
-            <span className="text-base font-bold">企智搭 · 数字伙伴平台</span>
+            <span className="text-base font-bold">OPC数字员工协作平台</span>
           </div>
 
           <h2 className="mb-1 text-xl font-bold text-[var(--text)]">欢迎登录</h2>

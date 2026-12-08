@@ -6,8 +6,8 @@
 
 | 文件 | README 位置 | 说明 |
 |------|-------------|------|
-| `logo-wordmark.svg` | 页头 | 主标识：图形 +「企智搭」+ QIZHIDA |
-| `logo-horizontal.svg` | 品牌标识 | 横向组合：图形 +「企智搭」 |
+| `logo-wordmark.svg` | 页头 | 主标识：图形 +「Opclaw」+ OPC |
+| `logo-horizontal.svg` | 品牌标识 | 横向组合：图形 +「Opclaw」 |
 | `logo-icon.svg` | 品牌标识 | 图标标识（圆角方底） |
 | `logo-mark.svg` | 品牌标识 | 图形标识（透明底） |
 | `logo-mono.svg` | 品牌标识 | 单色横向组合 |

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Keep local FE+BE up for 企智搭 · 数字伙伴平台 (QiZhiDa · PartnerPlatform) (real API + PG/Redis; no frontend mock).
+# Keep local FE+BE up for OPC数字员工协作平台 (Opclaw · OPC Digital Employee Platform) (real API + PG/Redis; no frontend mock).
 # Defaults: QZDA_MODE=dev. See docs/附录B-运行模式与本地起停.md.
 set -u
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/Users/LIANJIFU/ops/QiZhiDaPartnerPlatform/backend/.tools/go/bin:$PATH"

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "cd frontend && corepack enable && pnpm install",
+  "buildCommand": "cd frontend && pnpm --filter web build",
+  "outputDirectory": "frontend/web/dist",
+  "build": {
+    "env": {
+      "VITE_API_MODE": "demo"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

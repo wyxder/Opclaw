@@ -325,3 +325,13 @@
     transform: none;
   }
 }
+
+/* ---------- 渐变动效文字 · 冷色变体（与主渐变区分） ---------- */
+.lp-gradient-text-alt {
+  background: linear-gradient(100deg, #2563eb 0%, #06b6d4 28%, #6366f1 55%, #2563eb 82%);
+  background-size: 230% 230%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: lpGradient 7s ease infinite;
+}

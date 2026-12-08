@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/images/brand/logo-wordmark.svg" alt="企智搭 · 数字伙伴平台" width="280" />
+  <img src="./docs/images/brand/logo-wordmark.svg" alt="OPC数字员工协作平台" width="280" />
 </p>
 
 <p align="center">
@@ -33,9 +33,9 @@
 
 ## <img src="./docs/images/icons/book.svg" width="16" height="16" align="absmiddle" style="margin-right:6px;vertical-align:middle" alt=""> 项目介绍
 
-**企智搭（QIZHIDA）· 数字伙伴平台** 是一个面向企业组织的 **AI Agent 编排与治理控制面**：将大模型、企业知识（Knowledge / RAG）、技能 / MCP / 工具 与 工作流 装配为可被人类员工调用的 **岗位数字伙伴**（Digital Partner），在受控边界内完成客服、SRE、运维、合规、研发等重复性工作。
+**Opclaw（OPC）· 数字员工协作平台** 是一个面向企业组织的 **AI Agent 编排与治理控制面**：将大模型、企业知识（Knowledge / RAG）、技能 / MCP / 工具 与 工作流 装配为可被人类员工调用的 **岗位数字伙伴**（Digital Partner），在受控边界内完成客服、SRE、运维、合规、研发等重复性工作。
 
-> 与模型广场 / Prompt 玩具 / 裸跑 Agent 控制台不同，企智搭以「**谁在岗、能否托付、如何协同**」为中心运营：**岗位级**数字伙伴，有职责、有边界、有版本、有证据；能力分控制面治理，伙伴**只引用已发布版本**。
+> 与模型广场 / Prompt 玩具 / 裸跑 Agent 控制台不同，Opclaw以「**谁在岗、能否托付、如何协同**」为中心运营：**岗位级**数字伙伴，有职责、有边界、有版本、有证据；能力分控制面治理，伙伴**只引用已发布版本**。
 
 **冷启动即带「办公开箱」**（知识 × 技能 × 流程 + 出厂 `de-office` 办公助手）：制度问答、会议纪要、周报、假勤出差、报销自查、会议预约等场景无需先手工灌库。
 
@@ -672,6 +672,6 @@ cd ../backend && make test && make smoke
 ---
 
 <p align="center">
-  <sub>企智搭 · 数字伙伴平台 · 由团队 <img src="./docs/images/icons/heart-fill.svg" width="16" height="16" align="absmiddle" style="margin-right:6px;vertical-align:middle" alt="">️ 维护</sub><br/>
+  <sub>OPC数字员工协作平台 · 由团队 <img src="./docs/images/icons/heart-fill.svg" width="16" height="16" align="absmiddle" style="margin-right:6px;vertical-align:middle" alt="">️ 维护</sub><br/>
   <sub><a href="#top">⬆ 返回顶部</a></sub>
 </p>

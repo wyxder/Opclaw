@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀Opclaw · 企业数字员工协作平台
+# 🚀Opclaw · OPC数字员工协作平台
 <p align="center">
   <img src="docs/images/badges/react.svg" alt="React 18.3" height="26" />
   <img src="docs/images/badges/typescript.svg" alt="TypeScript 5.5" height="26" />
@@ -431,7 +431,7 @@ cd backend && make test && make smoke
 
 ## 💡 总结与展望
 
-企智搭将「AI 能力」从 **一次性对话** 升级为 **可托付的岗位化生产力**：通过 **五中心能力供给 + 数字伙伴编排 + 受控协作 + 零信任治理 + 审计留痕**，把大模型真正嵌入企业日常流程，并以「办公开箱」显著降低冷启动成本。
+Opclaw将「AI 能力」从 **一次性对话** 升级为 **可托付的岗位化生产力**：通过 **五中心能力供给 + 数字伙伴编排 + 受控协作 + 零信任治理 + 审计留痕**，把大模型真正嵌入企业日常流程，并以「办公开箱」显著降低冷启动成本。
 
 **当前已成立 ✅**
 
@@ -459,6 +459,6 @@ cd backend && make test && make smoke
 
 **📚 相关文档**：[`README.md`](./README.md) · [`docs/README.md`](./docs/README.md) · [`backend/README.md`](./backend/README.md) · [`CHANGELOG.md`](./CHANGELOG.md)
 
-**许可证**：AGPL-3.0 · **维护**：企智搭团队
+**许可证**：AGPL-3.0 · **维护**：Opclaw团队
 
 </div>

@@ -25,7 +25,6 @@ const HERO_STATS = [
   { value: '16', label: '大能力模块' },
   { value: '4', label: '类角色协同' },
   { value: '10', label: '办公知识包' },
-  { value: '0', label: '默认信任' },
 ];
 
 /** 单行跑马灯：产品功能亮点 + 行动呼吁 */
@@ -271,8 +270,8 @@ function HeroVisual() {
           <span className="h-2.5 w-2.5 rounded-full bg-[#f87171]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#fbbf24]" />
           <span className="h-2.5 w-2.5 rounded-full bg-[#34d399]" />
-          <span className="ml-2 text-[11px] font-semibold text-[var(--text-muted)]">qzda · 专家协作</span>
-          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[var(--brand-light)] px-2 py-0.5 text-[10px] font-semibold text-[var(--brand)]">
+          <span className="ml-2 text-[13px] font-semibold text-[var(--text-muted)]">Opclaw · 专家协作</span>
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[var(--brand-light)] px-2.5 py-1 text-[11px] font-semibold text-[var(--brand)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand)]" /> 零信任
           </span>
         </div>
@@ -291,10 +290,10 @@ function HeroVisual() {
             ))}
           </div>
           <div className="space-y-2.5">
-            <div className="ml-auto max-w-[86%] rounded-2xl rounded-tr-sm bg-[var(--brand)] px-3 py-2 text-[11px] leading-5 text-white">
+            <div className="ml-auto max-w-[86%] rounded-2xl rounded-tr-sm bg-[var(--brand)] px-3 py-2.5 text-[13px] leading-6 text-white">
               帮我梳理本季度销售流程，并生成可执行模板。
             </div>
-            <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2 text-[11px] leading-5 text-[var(--text-secondary)]">
+            <div className="max-w-[92%] rounded-2xl rounded-tl-sm border border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[13px] leading-6 text-[var(--text-secondary)]">
               已拆解为 <b>4</b> 个节点，命中知识包 <b>2</b> 个。正在生成审批闸…
               <div className="lp-typing mt-2 flex">
                 <span /><span /><span />
@@ -304,7 +303,7 @@ function HeroVisual() {
               {['知识检索', '流程编排', '审计留痕'].map((chip) => (
                 <span
                   key={chip}
-                  className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                  className="rounded-full border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)]"
                 >
                   {chip}
                 </span>
@@ -315,12 +314,12 @@ function HeroVisual() {
       </div>
 
       <div className="lp-float-slow absolute -left-5 top-16 rounded-xl border border-[var(--border)] bg-[var(--surface-1)] px-3 py-2 shadow-[var(--shadow-lg)]">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-secondary)]">
           <ShieldCheck className="h-3.5 w-3.5 text-[var(--brand)]" /> 持续验证
         </div>
       </div>
       <div className="absolute -right-4 bottom-10 rounded-xl border border-[var(--border)] bg-[var(--surface-1)] px-3 py-2 shadow-[var(--shadow-lg)]">
-        <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--text-secondary)]">
           <Layers className="h-3.5 w-3.5 text-[#ff7a1b]" /> 全链路审计
         </div>
       </div>
@@ -378,9 +377,9 @@ export default function LandingPage() {
           <Link to="/welcome" className="flex items-center gap-2.5">
             <BrandLogo className="h-8 w-8 shrink-0" />
             <span className="leading-none">
-              <span className="block text-[17px] font-extrabold tracking-tight">企智搭</span>
-              <span className="mt-1 block text-[9px] font-semibold tracking-[0.18em] text-[var(--text-muted)]">
-                QIZHIDA · PARTNER PLATFORM
+              <span className="inline-block text-[22px] font-extrabold tracking-tight lp-gradient-text">Opclaw</span>
+              <span className="mt-1 block text-[11px] font-semibold tracking-[0.18em] text-[var(--text-muted)]">
+                OPC数字员工协作平台
               </span>
             </span>
           </Link>
@@ -391,7 +390,7 @@ export default function LandingPage() {
                 key={item.id}
                 type="button"
                 onClick={() => scrollToId(item.id)}
-                className="rounded-lg px-3 py-2 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text)]"
+                className="rounded-lg px-3 py-2 text-[15px] font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text)]"
               >
                 {item.label}
               </button>
@@ -414,7 +413,7 @@ export default function LandingPage() {
 
             <Link
               to="/login"
-              className="hidden h-9 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-4 text-[13px] font-semibold text-white shadow-[var(--shadow-sm)] transition-all hover:-translate-y-px hover:bg-[var(--brand-hover)] hover:shadow-[var(--shadow-md)] sm:inline-flex"
+              className="hidden h-10 items-center gap-1.5 rounded-lg bg-[var(--brand)] px-5 text-[15px] font-semibold text-white shadow-[var(--shadow-sm)] transition-all hover:-translate-y-px hover:bg-[var(--brand-hover)] hover:shadow-[var(--shadow-md)] sm:inline-flex"
             >
               立即使用 <ArrowRight className="h-3.5 w-3.5" />
             </Link>
@@ -464,21 +463,21 @@ export default function LandingPage() {
         <div className="lp-blob lp-blob--a" aria-hidden="true" />
         <div className="lp-blob lp-blob--b" aria-hidden="true" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:py-24">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-28 pt-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8 lg:pb-40 lg:pt-24">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-1)] px-3.5 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] shadow-[var(--shadow-xs)]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface-1)] px-4 py-2 text-[12.5px] font-semibold text-[var(--text-secondary)] shadow-[var(--shadow-xs)]">
               <span className="inline-flex h-1.5 w-1.5 rounded-full bg-[var(--brand)]" />
               安全零信任 · 人机协同 · 成本治理
             </span>
 
-            <h1 className="mt-6 text-4xl font-black leading-[1.08] tracking-tight sm:text-5xl xl:text-6xl">
-              让每个组织拥有
+            <h1 className="mt-6 whitespace-nowrap font-black leading-[1.12] tracking-[-0.02em] text-[clamp(22px,6.6vw,48px)]">
+              <span>让每位<span className="text-[#2563eb]">OPC</span>都拥有</span>
               <br />
-              <span className="lp-gradient-text">可信可控的数字伙伴</span>
+              <span className="lp-gradient-text">自我进化的企业数字员工</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-8 text-[var(--text-secondary)] sm:text-[17px]">
-              企智搭 · 数字伙伴平台把
+            <p className="mt-6 max-w-xl text-lg leading-9 text-[var(--text-secondary)] sm:text-[19px]">
+              OPC数字员工协作平台把
               <b className="text-[var(--text)]">专家协作</b>、<b className="text-[var(--text)]">技能</b>、
               <b className="text-[var(--text)]">知识</b>、<b className="text-[var(--text)]">工作流程</b>
               与<b className="text-[var(--text)]">零信任审计</b>收敛到一个控制面，让智能执行既有生产力，也有边界。
@@ -487,31 +486,38 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 to="/login"
-                className="lp-shine inline-flex h-11 items-center gap-2 rounded-xl bg-[var(--brand)] px-6 text-sm font-bold text-white shadow-[0_14px_30px_-12px_rgba(79,70,229,0.7)] transition-all hover:-translate-y-0.5 hover:bg-[var(--brand-hover)] hover:shadow-[0_18px_36px_-12px_rgba(79,70,229,0.8)]"
+                className="lp-shine inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--brand)] px-7 text-[15px] font-bold text-white shadow-[0_14px_30px_-12px_rgba(79,70,229,0.7)] transition-all hover:-translate-y-0.5 hover:bg-[var(--brand-hover)] hover:shadow-[0_18px_36px_-12px_rgba(79,70,229,0.8)]"
               >
                 立即使用 <ArrowRight className="h-4 w-4" />
               </Link>
               <button
                 type="button"
                 onClick={() => scrollToId('features')}
-                className="inline-flex h-11 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-1)] px-6 text-sm font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 hover:bg-[var(--bg-hover)] hover:shadow-[var(--shadow-md)]"
+                className="inline-flex h-12 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-1)] px-7 text-[15px] font-semibold text-[var(--text)] transition-all hover:-translate-y-0.5 hover:bg-[var(--bg-hover)] hover:shadow-[var(--shadow-md)]"
               >
                 探索能力 <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {HERO_STATS.map((stat) => (
-                <div key={stat.label} className="rounded-xl border border-[var(--border)] bg-[var(--surface-1)] px-3 py-3 shadow-[var(--shadow-xs)]">
-                  <div className="text-2xl font-black tracking-tight text-[var(--brand)]">{stat.value}</div>
-                  <div className="mt-0.5 text-[11px] font-medium text-[var(--text-muted)]">{stat.label}</div>
+                <div key={stat.label} className="rounded-xl border border-[var(--border)] bg-[var(--surface-1)] px-3.5 py-3.5 shadow-[var(--shadow-xs)]">
+                  <div className="text-3xl font-black tracking-tight text-[var(--brand)]">{stat.value}</div>
+                  <div className="mt-1 text-xs font-medium text-[var(--text-muted)]">{stat.label}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="hidden lg:block">
-            <HeroVisual />
+          <div className="hidden lg:flex items-center justify-center">
+            <div className="lp-float group relative w-[112%] max-w-[660px] translate-x-3 lg:translate-x-8">
+              <img
+                src="/hero-team.png"
+                alt="Opclaw 数字员工团队"
+                draggable={false}
+                className="w-full select-none object-contain transition-transform duration-500 ease-out group-hover:-translate-y-2"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -649,7 +655,7 @@ export default function LandingPage() {
           <SectionHeading
             eyebrow="竞品分析"
             title="不是更强的聊天框，而是更完整的执行底座"
-            desc="与通用 AI 助手、传统 OA + RPA 及开源 Agent 框架相比，企智搭在治理、审计与一体化上形成明确差异。"
+            desc="与通用 AI 助手、传统 OA + RPA 及开源 Agent 框架相比，Opclaw 在治理、审计与一体化上形成明确差异。"
           />
         </Reveal>
 
@@ -661,7 +667,7 @@ export default function LandingPage() {
                   <th className="lp-table-sticky bg-[var(--surface-2)] px-5 py-4 text-left text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
                     能力维度
                   </th>
-                  <th className="bg-[var(--brand-light)] px-4 py-4 text-center text-sm font-extrabold text-[var(--brand)]">企智搭</th>
+                  <th className="bg-[var(--brand-light)] px-4 py-4 text-center text-sm font-extrabold text-[var(--brand)]">Opclaw</th>
                   <th className="px-4 py-4 text-center text-xs font-semibold text-[var(--text-secondary)]">通用 AI 助手</th>
                   <th className="px-4 py-4 text-center text-xs font-semibold text-[var(--text-secondary)]">传统 OA + RPA</th>
                   <th className="px-4 py-4 text-center text-xs font-semibold text-[var(--text-secondary)]">开源 Agent 框架</th>
@@ -824,9 +830,9 @@ export default function LandingPage() {
             <div className="flex items-center gap-2.5">
               <BrandLogo className="h-8 w-8" />
               <div className="leading-none">
-                <div className="text-base font-extrabold">企智搭</div>
+                <div className="text-base font-extrabold">Opclaw</div>
                 <div className="mt-1 text-[9px] font-semibold tracking-[0.18em] text-[var(--text-muted)]">
-                  QIZHIDA · PARTNER PLATFORM
+                  OPC数字员工协作平台
                 </div>
               </div>
             </div>
@@ -890,12 +896,6 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="border-t border-[var(--border)]">
-          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 py-5 text-[11px] text-[var(--text-muted)] sm:flex-row sm:px-6 lg:px-8">
-            <span>© 2026 企智搭 · 数字伙伴平台. All rights reserved.</span>
-            <span>本页面为产品演示站点，数据与定价仅作展示。</span>
-          </div>
-        </div>
       </footer>
 
       {/* ================= 回到顶部 ================= */}

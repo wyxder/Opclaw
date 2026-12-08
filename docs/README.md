@@ -1,4 +1,4 @@
-# 企智搭 · 数字伙伴平台 — 功能模块文档
+# OPC数字员工协作平台 — 功能模块文档
 
 > **口径**：本目录只记录**本仓已实现并可验证**的能力。尚未落地的目标形态一律不写。
 > **真相源**：[`../README.md`](../README.md) · [`frontend/web/src/App.tsx`](../frontend/web/src/App.tsx) · [`features/role-nav/role-nav.ts`](../frontend/web/src/features/role-nav/role-nav.ts) · [`backend/internal/server/server.go`](../backend/internal/server/server.go) 路由表 · [`backend/api/routes.md`](../backend/api/routes.md) · 各 `backend/internal/<pkg>/`

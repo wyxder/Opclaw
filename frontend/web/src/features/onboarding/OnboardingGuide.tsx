@@ -135,9 +135,9 @@ export function OnboardingGuide({ open, onClose, role }: OnboardingGuideProps) {
             <div className="pr-7 sm:pr-9">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold text-[var(--brand)] sm:gap-2 sm:text-xs">
                 <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                企智搭 · 数字伙伴平台
+                OPC数字员工协作平台
               </div>
-              <p className="mt-3 text-xs font-medium text-[var(--text-secondary)] sm:mt-4 sm:text-sm">欢迎进入企智搭 · 数字伙伴平台</p>
+              <p className="mt-3 text-xs font-medium text-[var(--text-secondary)] sm:mt-4 sm:text-sm">欢迎进入 OPC数字员工协作平台</p>
               <h1 id="onboarding-title" className="mt-1.5 max-w-md text-base font-semibold leading-snug text-[var(--brand)] sm:text-[26px] sm:leading-tight">
                 {welcome.title}
               </h1>

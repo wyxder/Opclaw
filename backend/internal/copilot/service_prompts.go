@@ -111,7 +111,7 @@ func (r *PromptRegistry) Snapshot() map[string]string {
 func registerDefaultPrompts(r *PromptRegistry) {
 	// system.identity.fallback:无员工身份时的兜底人格
 	r.Register("system.identity.fallback", "v1",
-		"你是企业企智搭 · 数字伙伴平台的协作助手。请用中文简洁、可执行地回答。\n"+
+		"你是企业OPC数字员工协作平台的协作助手。请用中文简洁、可执行地回答。\n"+
 			"若用户使用「刚才/上面/之前」等指代，请结合对话历史与跨会话记忆作答。\n")
 
 	// system.identity.active.tail:有员工身份时,身份段落之后的尾段(职责边界 + 接管提示)
@@ -276,7 +276,7 @@ func applyEnvOverrides(r *PromptRegistry) {
 // 让 copilot_context.go 等调用点保持"读注册表 → 失败用 hardcoded"的语义,
 // 即使注册表完全清空也能跑通(向后兼容)。
 var hardcodedFallbacks = map[string]string{
-	"system.identity.fallback": "你是企业企智搭 · 数字伙伴平台的协作助手。请用中文简洁、可执行地回答。\n" +
+	"system.identity.fallback": "你是企业OPC数字员工协作平台的协作助手。请用中文简洁、可执行地回答。\n" +
 		"若用户使用「刚才/上面/之前」等指代，请结合对话历史与跨会话记忆作答。\n",
 	"system.identity.active.tail": "请用中文简洁、可执行地回答，严格遵守岗位边界；涉及审批、写操作或敏感数据时提示人工接管。\n" +
 		"若用户使用「刚才/上面/之前」等指代，请结合对话历史与跨会话记忆作答，不要假装遗忘。\n",

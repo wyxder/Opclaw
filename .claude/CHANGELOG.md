@@ -49,9 +49,9 @@
 
 > 图形标改为紫橙圆角方块层叠咬合；顶栏字标上下排列；登录页白底锁合；README 收录标识资产。
 
-## Unreleased — 品牌升级:数字工作伙伴平台 → 企智搭 · 数字伙伴平台
+## Unreleased — 品牌升级:数字工作伙伴平台 → OPC数字员工协作平台
 
-> Brand refactor: Digital Work Partner Platform → QiZhiDa · PartnerPlatform (企智搭 · 数字伙伴平台)
+> Brand refactor: Digital Work Partner Platform → QiZhiDa · PartnerPlatform (OPC数字员工协作平台)
 >
 > 三阶段独立提交,可独立 `git revert`:
 > - Phase 1 (`bff4946`) — 品牌文案
@@ -97,7 +97,7 @@
 
 ### 面向用户 / 终端使用者
 
-- 控制台顶部品牌 Logo / 主标题 / 系统提示词已统一为「企智搭 · 数字伙伴平台」(`数字工作伙伴平台` → `数字伙伴平台`)。
+- 控制台顶部品牌 Logo / 主标题 / 系统提示词已统一为「OPC数字员工协作平台」(`数字工作伙伴平台` → `数字伙伴平台`)。
 - 数字工作伙伴实体改称「**数字伙伴**」,模型层 `DigitalEmployee*` → `DigitalPartner*`。
 - HTTP API 路径 `/api/digital-employees/*` → `/api/partners/*`(前端同步,无 consumer 改造)。
 
