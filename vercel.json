@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "installCommand": "cd frontend && corepack enable && pnpm install",
-  "buildCommand": "cd frontend && pnpm --filter web build",
+  "installCommand": "cd frontend && npx --yes pnpm@11.11.0 install --frozen-lockfile",
+  "buildCommand": "cd frontend && npx --yes pnpm@11.11.0 --filter web build",
   "outputDirectory": "frontend/web/dist",
   "build": {
     "env": {
