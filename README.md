@@ -2,20 +2,20 @@
 
 # 🚀Opclaw · OPC数字员工协作平台
 <p align="center">
-  <img src="docs/images/badges/react.svg" alt="React 18.3" height="26" />
-  <img src="docs/images/badges/typescript.svg" alt="TypeScript 5.5" height="26" />
-  <img src="docs/images/badges/vite.svg" alt="Vite 5.3" height="26" />
-  <img src="docs/images/badges/tailwindcss.svg" alt="Tailwind CSS 3.4" height="26" />
-  <img src="docs/images/badges/tanstack-query.svg" alt="TanStack Query v5" height="26" />
-  <img src="docs/images/badges/go.svg" alt="Go 1.25" height="26" />
-  <img src="docs/images/badges/connect-rpc.svg" alt="Connect RPC 1.17" height="26" />
-  <img src="docs/images/badges/postgresql.svg" alt="PostgreSQL 16" height="26" />
-  <img src="docs/images/badges/redis.svg" alt="Redis 7" height="26" />
-  <img src="docs/images/badges/temporal.svg" alt="Temporal 1.32" height="26" />
-  <img src="docs/images/badges/python-fastapi.svg" alt="Python FastAPI 3.13" height="26" />
-  <img src="docs/images/badges/pgvector.svg" alt="pgvector 0.7" height="26" />
-  <img src="docs/images/badges/docker.svg" alt="Docker Compose" height="26" />
-  <img src="docs/images/badges/license.svg" alt="License AGPL-3.0" height="26" />
+  <img src="docxs/docs/images/badges/react.svg" alt="React 18.3" height="26" />
+  <img src="docxs/docs/images/badges/typescript.svg" alt="TypeScript 5.5" height="26" />
+  <img src="docxs/docs/images/badges/vite.svg" alt="Vite 5.3" height="26" />
+  <img src="docxs/docs/images/badges/tailwindcss.svg" alt="Tailwind CSS 3.4" height="26" />
+  <img src="docxs/docs/images/badges/tanstack-query.svg" alt="TanStack Query v5" height="26" />
+  <img src="docxs/docs/images/badges/go.svg" alt="Go 1.25" height="26" />
+  <img src="docxs/docs/images/badges/connect-rpc.svg" alt="Connect RPC 1.17" height="26" />
+  <img src="docxs/docs/images/badges/postgresql.svg" alt="PostgreSQL 16" height="26" />
+  <img src="docxs/docs/images/badges/redis.svg" alt="Redis 7" height="26" />
+  <img src="docxs/docs/images/badges/temporal.svg" alt="Temporal 1.32" height="26" />
+  <img src="docxs/docs/images/badges/python-fastapi.svg" alt="Python FastAPI 3.13" height="26" />
+  <img src="docxs/docs/images/badges/pgvector.svg" alt="pgvector 0.7" height="26" />
+  <img src="docxs/docs/images/badges/docker.svg" alt="Docker Compose" height="26" />
+  <img src="docxs/docs/images/badges/license.svg" alt="License AGPL-3.0" height="26" />
 </p><img width="2104" height="1100" alt="image" src="https://github.com/user-attachments/assets/64b00d99-15e7-4312-ad6c-39a396f1d796" />
 
 一款把大模型、企业知识、技能/工具与工作流，装配为可上岗、可托付、可审计的企业数字员工伙伴。
@@ -145,7 +145,7 @@ QiZhiDaPartnerPlatform/
 │   ├── pkg/                        # contract · errors · response
 │   └── gen/qzda/                   # Protobuf 生成代码
 │
-├── docs/                           # 📚 文档中心
+├── docxs/docs/                     # 📚 文档中心
 │   ├── README.md                   # 模块文档索引
 │   ├── M01-运营总览.md … M16-深度智能体编排.md
 │   ├── 附录A-跨模块底座.md
@@ -457,7 +457,7 @@ Opclaw将「AI 能力」从 **一次性对话** 升级为 **可托付的岗位�
 
 <div align="center">
 
-**📚 相关文档**：[`README.md`](./README.md) · [`docs/README.md`](./docs/README.md) · [`backend/README.md`](./backend/README.md) · [`CHANGELOG.md`](./CHANGELOG.md)
+**📚 相关文档**：[`README.md`](./README.md) · [`docxs/docs/README.md`](./docxs/docs/README.md) · [`backend/README.md`](./backend/README.md) · [`CHANGELOG.md`](./CHANGELOG.md)
 
 **许可证**：AGPL-3.0 · **维护**：Opclaw团队
 
