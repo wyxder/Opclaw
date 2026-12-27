@@ -5,6 +5,7 @@ import json
 import os
 import urllib.error
 import urllib.request
+from typing import Iterator
 
 
 def env(name: str, default: str = "") -> str:
@@ -63,6 +64,91 @@ def invoke_openai_compatible(
         return None
     msg = (choices[0].get("message") or {}).get("content")
     return str(msg) if msg else None
+
+
+def open_openai_compatible_stream(
+    prompt: str,
+    *,
+    base_url: str | None = None,
+    api_key: str | None = None,
+    model: str | None = None,
+) -> tuple[Iterator[str] | None, str]:
+    """建立 OpenAI-compatible 流式请求,返回 (增量文本迭代器, 错误信息)。
+
+    与 `invoke_openai_compatible` 的区别:
+    - 上游请求显式带 `stream: true`,逐条解析 SSE `data:` 帧并 yield delta。
+    - 首字延迟不再等于整段生成时间。
+    - 若上游忽略 stream 返回 application/json,自动降级为一次完整 chunk。
+    """
+    base = (base_url or env("QZDA_LLM_BASE_URL")).strip()
+    if not base:
+        return None, "QZDA_LLM_BASE_URL not configured"
+    key = (api_key if api_key is not None else env("QZDA_LLM_API_KEY")).strip()
+    model_name = (model or env("QZDA_LLM_MODEL", "gpt-4o-mini")).strip() or "gpt-4o-mini"
+    url = base.rstrip("/") + "/chat/completions"
+    payload = {
+        "model": model_name,
+        "messages": [
+            {"role": "system", "content": "You are a digital-employee runtime assistant."},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0.2,
+        "stream": True,
+    }
+    data = json.dumps(payload).encode()
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={
+            "Content-Type": "application/json",
+            **({"Authorization": f"Bearer {key}"} if key else {}),
+        },
+        method="POST",
+    )
+    try:
+        resp = urllib.request.urlopen(req, timeout=float(env("QZDA_LLM_STREAM_TIMEOUT", "300")))
+    except (urllib.error.URLError, TimeoutError, ValueError) as exc:
+        return None, f"llm stream open failed: {exc}"
+    ctype = (resp.headers.get("content-type") or "").lower()
+    if "text/event-stream" not in ctype:
+        # Upstream ignored stream=true and returned a normal completion.
+        try:
+            body = json.loads(resp.read().decode() or "{}")
+            choices = body.get("choices") or []
+            msg = (choices[0].get("message") or {}).get("content") if choices else None
+        except (ValueError, json.JSONDecodeError):
+            msg = None
+        finally:
+            resp.close()
+        if not msg:
+            return None, "llm returned empty non-stream response"
+        return iter([str(msg)]), ""
+
+    def gen() -> Iterator[str]:
+        try:
+            for raw in resp:
+                line = raw.decode("utf-8", "replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                data_line = line[5:].strip()
+                if not data_line or data_line == "[DONE]":
+                    if data_line == "[DONE]":
+                        break
+                    continue
+                try:
+                    obj = json.loads(data_line)
+                except json.JSONDecodeError:
+                    continue
+                choices = obj.get("choices") or []
+                if not choices:
+                    continue
+                delta = (choices[0].get("delta") or {}).get("content")
+                if delta:
+                    yield str(delta)
+        finally:
+            resp.close()
+
+    return gen(), ""
 
 
 def chunk_text(text: str, size: int = 24) -> list[str]:

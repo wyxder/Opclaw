@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Gateway for monolith stack: all API traffic → qzda-app :8100.
 
+**dev-only**: this is a stdlib ThreadingHTTPServer proxy intended for local
+development / single-machine demos. It has no TLS, auth, connection pooling,
+compression or retry policy. Production must terminate at Nginx / Caddy /
+Envoy (or a Go gateway) and forward to qzda-app.
+
 Mirrors the qzda-rag / qzda-sandbox launcher pattern so the dev-stack
 script can `python3 services/qzda-gateway/main.py` and a container
 can `CMD ["python3", "main.py"]` with no extra wiring.
@@ -131,6 +136,7 @@ def main() -> None:
     backend_port = int(os.environ.get("QZDA_BACKEND_PORT", "8100") or "8100")
     GatewayHandler.backend_port = backend_port
     print(f"qzda-gateway on http://{host}:{port} → 127.0.0.1:{backend_port}", flush=True)
+    print("[dev-only] stdlib gateway: use Nginx/Caddy/Envoy in production", flush=True)
     try:
         ThreadingHTTPServer((host, port), GatewayHandler).serve_forever()
     except OSError as e:

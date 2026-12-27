@@ -71,6 +71,10 @@ func postInvoke(ctx context.Context, client *http.Client, url string, body map[s
 		return ""
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if token := strings.TrimSpace(os.Getenv("QZDA_RAG_TOKEN")); token != "" {
+		req.Header.Set("Authorization", "Bearer "+token)
+		req.Header.Set("X-QZDA-Internal-Token", token)
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return ""

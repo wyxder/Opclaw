@@ -4,14 +4,14 @@ on:
   pull_request:
     paths:
       - "backend/**"
-      - "builtin/skills/**"
+      - "backend/services/qzda-sandbox/builtin/skills/**"
       - ".github/workflows/skill-gate.yml"
       - "Makefile"
   push:
     branches: [main, master]
     paths:
       - "backend/**"
-      - "builtin/skills/**"
+      - "backend/services/qzda-sandbox/builtin/skills/**"
   workflow_dispatch:
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
-          go-version: "1.24.x"
+          go-version-file: backend/go.mod
       - name: Cache go modules
         uses: actions/cache@v4
         with:
@@ -37,7 +37,7 @@ jobs:
         if: always()
         run: |
           if [ "${{ job.status }}" = "success" ]; then
-            echo "::notice::skill-gate passed: 34 builtin skills vetter + signed"
+            echo "::notice::skill-gate passed: builtin skills vetter + signed"
           else
             echo "::error::skill-gate failed — vetter deny or signature mismatch"
           fi

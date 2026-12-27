@@ -6,10 +6,17 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/qizhida-partner-platform/backend/internal/runtimeenv"
 )
+
+// DevFallbackSecret is the dev-only signing key. Pro mode must provision
+// QZDA_JWT_SECRET explicitly; using this value in pro mode is rejected at boot.
+const DevFallbackSecret = "de-dev-jwt-secret-change-me"
 
 // Identity is the authenticated subject (Dev JWT stub; OIDC reserved for Phase E).
 type Identity struct {
@@ -31,11 +38,31 @@ type claims struct {
 	Iat int64 `json:"iat"`
 }
 
-func secret() []byte {
-	if s := os.Getenv("QZDA_JWT_SECRET"); s != "" {
-		return []byte(s)
+func secret() ([]byte, error) {
+	if s := strings.TrimSpace(os.Getenv("QZDA_JWT_SECRET")); s != "" {
+		return []byte(s), nil
 	}
-	return []byte("de-dev-jwt-secret-change-me")
+	// Library-level fallback for tests / embedded use. Production safety is
+	// enforced once at boot by ValidateProductionConfig (called from apprun),
+	// which refuses to start with this fallback in pro mode.
+	return []byte(DevFallbackSecret), nil
+}
+
+// ValidateProductionConfig fails fast when pro mode is selected but the JWT
+// secret is missing, still the dev fallback, or too short. apprun calls this
+// before opening the listener so a misconfigured production cannot serve.
+func ValidateProductionConfig() error {
+	if !runtimeenv.FromEnv().IsPro() {
+		return nil
+	}
+	s := strings.TrimSpace(os.Getenv("QZDA_JWT_SECRET"))
+	if s == "" || s == DevFallbackSecret {
+		return errors.New("QZDA_MODE=pro requires a non-default QZDA_JWT_SECRET")
+	}
+	if len(s) < 32 {
+		return fmt.Errorf("QZDA_JWT_SECRET must be at least 32 bytes in pro mode (got %d)", len(s))
+	}
+	return nil
 }
 
 func b64(data []byte) string {
@@ -51,7 +78,11 @@ func Sign(id Identity, ttl time.Duration) (string, error) {
 	}
 	header := b64([]byte(`{"alg":"HS256","typ":"JWT"}`))
 	body := b64(payload)
-	mac := hmac.New(sha256.New, secret())
+	key, err := secret()
+	if err != nil {
+		return "", err
+	}
+	mac := hmac.New(sha256.New, key)
 	mac.Write([]byte(header + "." + body))
 	sig := b64(mac.Sum(nil))
 	return header + "." + body + "." + sig, nil
@@ -59,14 +90,22 @@ func Sign(id Identity, ttl time.Duration) (string, error) {
 
 func Parse(token string) (*Identity, error) {
 	// Dev compatibility: accept mock-* tokens used by frontend tests / smoke.
-	if mapped := mapDevToken(token); mapped != nil {
-		return mapped, nil
+	// Guarded by AllowMockIdentity so pro mode never accepts them, even when
+	// Parse is called outside the HTTP middleware.
+	if AllowMockIdentity() {
+		if mapped := mapDevToken(token); mapped != nil {
+			return mapped, nil
+		}
 	}
 	parts := strings.Split(token, ".")
 	if len(parts) != 3 {
 		return nil, errors.New("invalid token")
 	}
-	mac := hmac.New(sha256.New, secret())
+	key, err := secret()
+	if err != nil {
+		return nil, err
+	}
+	mac := hmac.New(sha256.New, key)
 	mac.Write([]byte(parts[0] + "." + parts[1]))
 	expected := b64(mac.Sum(nil))
 	if !hmac.Equal([]byte(expected), []byte(parts[2])) {

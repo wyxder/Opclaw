@@ -8,7 +8,7 @@ import sys
 # Import from service root (parent of tests/).
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app.vector import VectorIndex  # noqa: E402,F401
+from app.vector import VectorIndex, dense_embed  # noqa: E402,F401
 
 
 def test_published_only_filter() -> None:
@@ -37,7 +37,27 @@ def test_cosine_ranks_relevant() -> None:
     assert hits[0]["docId"] == "a"
 
 
+def test_workspace_isolation() -> None:
+    idx = VectorIndex()
+    idx.reindex(
+        [
+            {"docId": "w1-doc", "title": "缓存", "snippet": "redis", "status": "published", "workspaceId": "w1"},
+            {"docId": "w2-doc", "title": "缓存", "snippet": "redis", "status": "published", "workspaceId": "w2"},
+        ]
+    )
+    hits = idx.search("redis", workspace_id="w1")
+    assert [h["docId"] for h in hits] == ["w1-doc"]
+    assert len(idx.search("redis")) == 2
+
+
+def test_hash_embedding_is_stable_across_calls() -> None:
+    assert dense_embed("Redis 缓存") == dense_embed("Redis 缓存")
+    assert len(dense_embed("Redis 缓存")) == 64
+
+
 if __name__ == "__main__":
     test_published_only_filter()
     test_cosine_ranks_relevant()
+    test_workspace_isolation()
+    test_hash_embedding_is_stable_across_calls()
     print("rag vector tests ok")

@@ -30,6 +30,9 @@ type Run struct {
 	Error      string
 	EngineName string
 	TemporalID string
+	// Simulated marks in-process trial runs: steps are recorded and side
+	// effects are best-effort activities, not a real DAG node scheduler.
+	Simulated bool
 }
 
 func New() *Engine {
@@ -70,7 +73,7 @@ func (e *Engine) StartTrialLocal(ctx context.Context, runID, workflowID string) 
 	run := &Run{
 		ID: runID, WorkflowID: workflowID, Status: "running",
 		StartedAt: time.Now().UTC(), Steps: []string{"validate_graph"},
-		EngineName: engineName, TemporalID: temporalID,
+		EngineName: engineName, TemporalID: temporalID, Simulated: true,
 	}
 	e.mu.Lock()
 	e.runs[runID] = run
@@ -109,6 +112,7 @@ func (r *Run) ToMap() map[string]any {
 		"startedAt":  r.StartedAt.Format(time.RFC3339),
 		"finishedAt": r.FinishedAt.Format(time.RFC3339),
 		"engine":     r.EngineName, "steps": r.Steps, "error": r.Error,
+		"simulated": r.Simulated,
 	}
 	if r.EngineName == "" {
 		m["engine"] = "qzda-workflow"

@@ -15,7 +15,7 @@ export PATH := /opt/homebrew/bin:$(HOME)/go/bin:$(PATH)
 GO ?= $(shell if [ -x "$(CURDIR)/.tools/go/bin/go" ]; then echo "$(CURDIR)/.tools/go/bin/go"; else echo go; fi)
 COMPOSE := docker compose -f deploy/compose.yml
 
-.PHONY: run run-app run-demo run-dev smoke build tidy test docker-engine compose-up compose-down compose-ps compose-logs infra-env db-reset-dev verify-builtins vet-builtins skill-gate
+.PHONY: run run-app run-demo run-dev smoke build tidy test docker-engine compose-up compose-down compose-ps compose-logs compose-up-monolith smoke-monolith infra-env db-reset-dev verify-builtins vet-builtins skill-gate
 
 # === 默认入口:完整 Docker 栈 ===
 # 自动拉起 Colima(如未启动) → 起 PG+Redis → 起 6 个应用容器。
@@ -110,6 +110,22 @@ compose-up: docker-engine
 
 compose-down:
 	$(COMPOSE) down
+
+# 完整单进程 Docker 栈(postgres + redis + app + sandbox + rag + gateway)。
+# CI 的 smoke job 使用这两个目标;本地日常开发仍建议 compose-up + run-app。
+compose-up-monolith: docker-engine
+	@mkdir -p deploy/secrets && test -f deploy/secrets/skill-run-secret || \
+		openssl rand -hex 32 > deploy/secrets/skill-run-secret
+	$(COMPOSE) up -d --build
+	@echo "waiting for gateway..."
+	@ok=1; \
+	for i in $$(seq 1 60); do \
+		if curl -sf http://127.0.0.1:8089/healthz >/dev/null 2>&1; then ok=0; break; fi; \
+		sleep 3; \
+	done; \
+	if [ "$$ok" -eq 0 ]; then echo "monolith ready on :8089"; else echo "gateway not ready" >&2; exit 1; fi
+
+smoke-monolith: smoke
 
 compose-ps:
 	$(COMPOSE) ps

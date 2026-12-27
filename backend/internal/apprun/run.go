@@ -14,6 +14,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/qizhida-partner-platform/backend/internal/auth"
 	"github.com/qizhida-partner-platform/backend/internal/infra"
 	"github.com/qizhida-partner-platform/backend/internal/runtimeenv"
 	"github.com/qizhida-partner-platform/backend/internal/server"
@@ -37,6 +38,12 @@ func Run(opts Options) error {
 
 	rt := runtimeenv.FromEnv()
 	log.Printf("runtimeenv QZDA_MODE=%s persist=%v memory_store=%v", rt, rt.PersistEnabled(), rt.MemoryStore())
+
+	// Fail closed before opening the listener: pro deployments must provision
+	// a real JWT secret instead of silently signing with the dev fallback.
+	if err := auth.ValidateProductionConfig(); err != nil {
+		return fmt.Errorf("runtime security check failed: %w", err)
+	}
 
 	ctx := context.Background()
 

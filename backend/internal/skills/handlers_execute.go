@@ -139,6 +139,7 @@ func skillTestSimEnabled() bool {
 	if productionLikeEnv() {
 		return false
 	}
-	v := strings.ToLower(strings.TrimSpace(envOr("QZDA_SANDBOX_TEST_SIM", "1")))
+	// 模拟必须显式 opt-in:默认关闭,避免 dev 下沙箱不可达时出现"假成功"。
+	v := strings.ToLower(strings.TrimSpace(envOr("QZDA_SANDBOX_TEST_SIM", "0")))
 	return v == "1" || v == "true" || v == "yes"
 }

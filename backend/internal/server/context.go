@@ -214,19 +214,80 @@ func (s *Server) requireWorkspaceAccess(id *auth.Identity, workspaceID string) e
 }
 
 func cors(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		origin := r.Header.Get("Origin")
-		if origin == "" {
-			origin = "*"
+	allowed := corsAllowlist()
+	dev := runtimeenv.FromEnv().IsDev()
+	allowAny := false
+	if len(allowed) == 0 && dev {
+		allowed = defaultDevCORSOrigins
+	}
+	allowedSet := make(map[string]struct{}, len(allowed))
+	for _, o := range allowed {
+		o = strings.TrimSpace(o)
+		if o == "*" {
+			allowAny = dev // "*" is only honored in dev; pro must list origins.
+			continue
 		}
-		w.Header().Set("Access-Control-Allow-Origin", origin)
-		w.Header().Set("Access-Control-Allow-Credentials", "true")
-		w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, x-workspace-id, x-tenant-id, x-mock-role, x-mock-actor, x-mock-user-id, x-mock-permissions")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+		if o != "" {
+			allowedSet[o] = struct{}{}
+		}
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		origin := strings.TrimSpace(r.Header.Get("Origin"))
+		allowedOrigin := false
+		wildcard := false
+		if origin != "" {
+			if _, ok := allowedSet[origin]; ok {
+				allowedOrigin = true
+			} else if allowAny {
+				allowedOrigin = true
+				wildcard = true
+			}
+		}
+		if allowedOrigin {
+			if wildcard {
+				w.Header().Set("Access-Control-Allow-Origin", "*")
+			} else {
+				w.Header().Set("Access-Control-Allow-Origin", origin)
+				w.Header().Set("Access-Control-Allow-Credentials", "true")
+			}
+			w.Header().Add("Vary", "Origin")
+			w.Header().Set("Access-Control-Allow-Headers", "Authorization, Content-Type, x-workspace-id, x-tenant-id, x-mock-role, x-mock-actor, x-mock-user-id, x-mock-permissions")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Max-Age", "600")
+		}
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// defaultDevCORSOrigins keeps local Vite / gateway / direct app ports working
+// without an explicit QZDA_CORS_ORIGINS setting. Pro mode has no default.
+var defaultDevCORSOrigins = []string{
+	"http://localhost:8010",
+	"http://127.0.0.1:8010",
+	"http://localhost:5173",
+	"http://127.0.0.1:5173",
+	"http://localhost:8089",
+	"http://127.0.0.1:8089",
+	"http://localhost:8100",
+	"http://127.0.0.1:8100",
+}
+
+// corsAllowlist reads QZDA_CORS_ORIGINS (comma-separated, exact match).
+func corsAllowlist() []string {
+	raw := strings.TrimSpace(os.Getenv("QZDA_CORS_ORIGINS"))
+	if raw == "" {
+		return nil
+	}
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if v := strings.TrimSpace(p); v != "" {
+			out = append(out, v)
+		}
+	}
+	return out
 }

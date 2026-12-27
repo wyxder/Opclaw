@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 )
@@ -26,11 +27,12 @@ type Embedder func(ctx context.Context, text string) ([]float32, error)
 type EmbedClient struct {
 	BaseURL string
 	HTTP    *http.Client
+	Token   string
 }
 
 // NewEmbedClient returns a client with sensible timeouts. baseURL
 // defaults to QZDA_RAG_URL (typically http://127.0.0.1:8092) and
-// falls back to loopback.
+// falls back to loopback. QZDA_RAG_TOKEN is attached when configured.
 func NewEmbedClient(baseURL string) *EmbedClient {
 	if strings.TrimSpace(baseURL) == "" {
 		baseURL = "http://127.0.0.1:8092"
@@ -38,6 +40,7 @@ func NewEmbedClient(baseURL string) *EmbedClient {
 	return &EmbedClient{
 		BaseURL: strings.TrimRight(baseURL, "/"),
 		HTTP:    &http.Client{Timeout: 5 * time.Second},
+		Token:   strings.TrimSpace(os.Getenv("QZDA_RAG_TOKEN")),
 	}
 }
 
@@ -55,6 +58,10 @@ func (c *EmbedClient) Embed(ctx context.Context, text string) ([]float32, error)
 		return nil, fmt.Errorf("embed: build request: %w", err)
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+		req.Header.Set("X-QZDA-Internal-Token", c.Token)
+	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("embed: call %s: %w", url, err)
@@ -71,8 +78,11 @@ func (c *EmbedClient) Embed(ctx context.Context, text string) ([]float32, error)
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, fmt.Errorf("embed: decode response: %w", err)
 	}
-	if out.Dim != 0 && out.Dim != 64 {
-		return nil, fmt.Errorf("embed: dim mismatch (got %d, want 64)", out.Dim)
+	// Accept any consistent dimension. The default qzda-rag backend is
+	// 64-dim hash embedding, but a real embedding provider can be configured
+	// with a different dimension; DB schema changes are handled separately.
+	if out.Dim != 0 && len(out.Vector) > 0 && out.Dim != len(out.Vector) {
+		return nil, fmt.Errorf("embed: dim mismatch (dim=%d, vector=%d)", out.Dim, len(out.Vector))
 	}
 	return out.Vector, nil
 }

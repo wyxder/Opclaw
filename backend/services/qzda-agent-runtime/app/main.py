@@ -7,8 +7,14 @@ from typing import Any, Iterator
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from app.llm import build_run_prompt, chunk_text, env, invoke_openai_compatible
-from app.loop import enabled_tools, iter_run_events
+from app.llm import (
+    build_run_prompt,
+    chunk_text,
+    env,
+    invoke_openai_compatible,
+    open_openai_compatible_stream,
+)
+from app.loop import enabled_tools, iter_run_events, iter_stream_events
 
 app = FastAPI(title="qzda-agent-runtime", version="1.0.0")
 
@@ -135,11 +141,12 @@ async def run(request: Request) -> Any:
     # build_run_prompt 内部会合并 snapshot.system + enabledTools 工具行,再拼接 user 输入;
     # 这里直接传整张 data,让 llm.py 自己挑字段,职责内聚在 llm 层。
     prompt = build_run_prompt(data)
-    # 显式把 model_id 透传给 LLM 客户端;空串归 None,客户端内部会回退到 env 默认 model,
-    # 而不是把空串当字面量 model 名发给上游(那会让 LLM 端报 400)。
-    llm = invoke_openai_compatible(prompt, model=model_id or None)
+    # 优先走真流式:上游 stream=true,delta 边到边发;若上游不支持流式
+    # (application/json),open_... 会自动降级为单 chunk。连接失败时才走
+    # stub / 503 路径。
+    delta_iter, stream_err = open_openai_compatible_stream(prompt, model=model_id or None)
     provider = "openai-compatible"
-    if llm is None:
+    if delta_iter is None:
         # LLM 不可用且未开 stub 降级,直接 503 拒绝整个 run;
         # 此处不能走 SSE —— 连接还没建立,客户端也还没收到任何事件帧,
         # 返回 JSON 错误响应更符合 HTTP 语义,也方便调用方重试/降级。
@@ -149,39 +156,39 @@ async def run(request: Request) -> Any:
                 content={
                     "error": "E_RUNTIME_UNAVAILABLE",
                     "message": "agent-runtime has no LLM; set QZDA_LLM_BASE_URL or run with QZDA_MODE=dev",
+                    "detail": stream_err,
                     "correlationId": corr,
                 },
             )
-        # stub 路径:用纯字符串占位当 LLM 输出,同时把 provider 标为 "stub",
-        # 客户端据此识别这是降级响应(不影响事件流顺序,后续 tool/delta/done 照常发)。
-        llm = f"[runtime stub] 已处理：{data.get('input') or ''}"
+        # stub 路径:保留原有 stage → tool → delta → done 事件流。
+        stub_text = f"[runtime stub] 已处理：{data.get('input') or ''}"
         provider = "stub"
-
-    # 工具列表与用户输入都从原 data 取(不依赖 LLM 结果),
-    # 保证 stub 路径也有完整的 stage → tool → delta → done 事件流,联调时不会断流。
-    tools = enabled_tools(data)
-    user_input = str(data.get("input") or data.get("prompt") or "")
-
-    def gen() -> Iterator[str]:
-        """SSE 帧生成器:把 iter_run_events 的每条事件转成 `event: ...\\ndata: ...\\n\\n` 帧。
-
-        event 名取自 ev.get("type"),缺失时回退为 "message" 以保证 SSE 协议合法。
-        """
-        # iter_run_events 已经按 stage → tool → delta → done 排好序并把所有工具事件
-        # 一次性展开,gen() 只做"逐条 emit",不再二次排序,避免惰性求值打乱顺序。
-        for ev in iter_run_events(
+        event_iter = iter_run_events(
             corr=corr,
             snap_id=snap_id,
             model_id=model_id,
-            text=str(llm),
-            tools=tools,
-            user_input=user_input,
+            text=stub_text,
+            tools=enabled_tools(data),
+            user_input=str(data.get("input") or data.get("prompt") or ""),
             provider=provider,
-            chunks=chunk_text(str(llm), 24),
+            chunks=chunk_text(stub_text, 24),
             snapshot=snapshot,
-        ):
-            # ev["type"] 通常是 "stage" / "tool" / "delta" / "done";
-            # 缺失时回退 "message" 以保证 SSE 协议合法(SSE 规范要求 event 名非空)。
+        )
+    else:
+        event_iter = iter_stream_events(
+            corr=corr,
+            snap_id=snap_id,
+            model_id=model_id,
+            tools=enabled_tools(data),
+            user_input=str(data.get("input") or data.get("prompt") or ""),
+            provider=provider,
+            deltas=delta_iter,
+            snapshot=snapshot,
+        )
+
+    def gen() -> Iterator[str]:
+        """SSE 帧生成器:把 LoopEvent 逐条转成 `event: ...\\ndata: ...\\n\\n` 帧。"""
+        for ev in event_iter:
             yield _sse(str(ev.get("type") or "message"), ev)
 
     # 返回 text/event-stream 响应;FastAPI 异步消费 gen() 的每个 yield,

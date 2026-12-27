@@ -14,13 +14,17 @@ import hmac
 import json
 import os
 import re
-import resource
 import shutil
 import socket
 import subprocess
 import time
 from base64 import urlsafe_b64decode
 from pathlib import Path
+
+try:  # POSIX only; Windows dev shells import this module for unit tests.
+    import resource
+except ImportError:  # pragma: no cover - exercised on Windows only
+    resource = None  # type: ignore[assignment]
 
 # 控制面相关环境变量前缀/全名;子进程必须看不到这些凭据。
 FORBIDDEN_ENV = ("QZDA_DATABASE_URL", "QZDA_REDIS_URL", "DATABASE_URL", "POSTGRES_", "REDIS_URL")
@@ -175,6 +179,33 @@ def control_plane_probe() -> dict:
     return {"reachable": reachable, "isolated": len(reachable) == 0}
 
 
+def make_artifact_token(filename: str, ttl_sec: int = 900) -> str:
+    """为制品下载生成短时 HMAC 签名:`<exp>.<sha256(filename:exp)>`。
+
+    RunToken secret 同时用作制品签名密钥,避免新增一套密钥管理;
+    签名绑定文件名与过期时间,无法被换成其它制品。
+    """
+    exp = int(time.time()) + max(1, ttl_sec)
+    payload = f"{filename}:{exp}"
+    sig = hmac.new(skill_secret().encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return f"{exp}.{sig}"
+
+
+def verify_artifact_token(filename: str, token: str) -> bool:
+    """校验制品下载签名;空/格式错误/过期/签名不匹配一律返回 False。"""
+    if not token:
+        return False
+    exp_raw, sep, sig = token.partition(".")
+    if not sep or not exp_raw.isdigit() or not sig:
+        return False
+    if int(exp_raw) < int(time.time()):
+        return False
+    expected = hmac.new(
+        skill_secret().encode(), f"{filename}:{exp_raw}".encode(), hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(expected, sig)
+
+
 def verify_run_token(token: str) -> tuple[bool, str, dict]:
     """校验 v1.<payload>.<sig> 格式的 RunToken(由 qzda-core 控制面签发)。
 
@@ -255,6 +286,8 @@ def make_preexec(pids: int | None = None, cpu_secs: int | None = None,
     m = mem_mb if mem_mb is not None else default_mem
 
     def _set_rlimits() -> None:
+        if resource is None:  # Windows dev shells: no RLIMIT support.
+            return
         try:
             resource.setrlimit(resource.RLIMIT_NPROC, (p, p))
             resource.setrlimit(resource.RLIMIT_CPU, (c, c + 1))

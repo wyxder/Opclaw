@@ -9,14 +9,14 @@ help:
 	@echo "  make lint            — go vet ./..."
 	@echo "  make skill-gate      — W1-D1 退出门槛：vetter strict + 签名 verify-skill"
 	@echo "  make ci-backend      — alias for test + lint"
-	@echo "  make ci-frontend     — frontend/web vitest (run inside frontend/web)"
+	@echo "  make ci-frontend     — pnpm install + typecheck + lint + vitest (frontend)"
 	@echo "  make run-app         — start local dev stack (gateway :8089 + qzda-app :8100 + vite :8010)"
 	@echo "  make run-app-stop    — stop local dev stack"
 	@echo "  make run-app-status  — show dev stack ports + processes"
 	@echo ""
 	@echo "Env knobs (override on the command line):"
-	@echo "  SKILL_DIR    builtin skills dir   [backend/builtin/skills]"
-	@echo "  MANIFEST      manifest.json path    [backend/builtin/skills/manifest.json]"
+	@echo "  SKILL_DIR    builtin skills dir   [backend/services/qzda-sandbox/builtin/skills]"
+	@echo "  MANIFEST      manifest.json path    [backend/services/qzda-sandbox/builtin/skills/manifest.json]"
 	@echo "  QZDA_STACK      monolith | coarse    [monolith]"
 
 # ---------- Backend ----------
@@ -37,8 +37,10 @@ ci-backend: test lint
 # directory under SKILL_DIR. Exits non-zero on first failure.
 
 # Relative to backend/ since we cd into it.
-BACKEND_SKILL_DIR ?= builtin/skills
-BACKEND_MANIFEST  ?= builtin/skills/manifest.json
+# The builtin skills live under backend/services/qzda-sandbox/builtin/skills
+# (backend/builtin/skills is a legacy path that no longer exists).
+BACKEND_SKILL_DIR ?= services/qzda-sandbox/builtin/skills
+BACKEND_MANIFEST  ?= services/qzda-sandbox/builtin/skills/manifest.json
 
 skill-gate:
 	cd backend && go run ./cmd/verify-skill --manifest $(BACKEND_MANIFEST) --vet=strict $(BACKEND_SKILL_DIR)
@@ -46,7 +48,7 @@ skill-gate:
 # ---------- Frontend ----------
 
 ci-frontend:
-	cd frontend/web && npm ci --no-audit --no-fund && npx vitest run --reporter=default
+	cd frontend && pnpm install --frozen-lockfile && pnpm --filter web typecheck && pnpm --filter web lint && pnpm --filter web test
 
 # ---------- Local dev stack ----------
 #

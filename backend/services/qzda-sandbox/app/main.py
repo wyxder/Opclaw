@@ -11,6 +11,7 @@
 """
 from __future__ import annotations
 
+import hmac
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -19,6 +20,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from starlette.concurrency import run_in_threadpool
 
 from app import audit_hooks
 from app.artifact_harvest import harvest_office_artifact
@@ -35,6 +37,7 @@ from app.sandbox import (
     sandbox_mode,
     skill_secret,
     strip_forbidden_env,
+    verify_artifact_token,
     verify_run_token,
 )
 from app.sign_verify import verify_package_signature
@@ -84,6 +87,19 @@ async def lifespan(_app: FastAPI):
     init_tracing()         # 幂等,OTLP exporter;OTEL_EXPORTER_OTLP_ENDPOINT 未配时 console
     init_metrics()         # 幂等
     skill_in_flight.set(0)  # reset on boot,保证 /metrics 有 baseline
+    # Pro 模式强制 gVisor:仅探测到 runsc 才允许对外服务,避免
+    # "README 宣称隔离、实际 runc 运行"的错配。
+    if (os.environ.get("QZDA_MODE") or "dev").strip().lower() != "dev":
+        detected = sandbox_mode()
+        if not detected.startswith("runsc"):
+            raise RuntimeError(
+                f"QZDA_MODE requires gVisor runsc, detected {detected}; "
+                "set QZDA_SANDBOX_RUNTIME=runsc and install runsc on the host"
+            )
+        if not _internal_token() or _internal_token() == DEV_INTERNAL_TOKEN:
+            raise RuntimeError(
+                "QZDA_SANDBOX_INTERNAL_TOKEN must be set to a non-default value in non-dev mode"
+            )
     # 阶段 3:父进程也要装 syscall 计数 — 父进程每次 /v1/execute 都会调
     # subprocess.run(subprocess.Popen.__init__)、proxy 进程会调 socket.connect。
     # 没有父进程 hook,/v1/execute 响应里的 syscalls 永远是空 dict。
@@ -103,6 +119,18 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="qzda-sandbox", version="1.0.0", lifespan=lifespan)
+
+
+MODE = (os.environ.get("QZDA_MODE") or "dev").strip().lower()
+DEV_INTERNAL_TOKEN = "qzda-internal-dev"
+
+
+def _internal_token() -> str:
+    """内部调用 token:dev 默认使用固定开发值,非 dev 必须显式配置。"""
+    configured = (os.environ.get("QZDA_SANDBOX_INTERNAL_TOKEN") or "").strip()
+    if configured:
+        return configured
+    return DEV_INTERNAL_TOKEN if MODE == "dev" else ""
 
 
 @app.get("/healthz")
@@ -130,6 +158,11 @@ def healthz() -> dict[str, Any]:
         "controlPlaneReachable": not probe["isolated"],
         "isolation": probe,
         "runTokenRequired": True,
+        "artifactTokenRequired": (
+            os.environ.get("QZDA_SANDBOX_ARTIFACT_REQUIRE_TOKEN", "1").strip().lower()
+            not in ("0", "false", "no")
+        ),
+        "gvisorRequired": (os.environ.get("QZDA_MODE") or "dev").strip().lower() != "dev",
         "pidsLimit": _pids_limit(),
         "memoryLimitBytes": _memory_limit_bytes(),
     }
@@ -341,11 +374,17 @@ async def execute(request: Request) -> JSONResponse:
             exec_ok = True
             exec_status = "noop"
             if package_path:
-                # 真实执行包内脚本,所有 IO/超时/退出码由 run_package_script 处理
-                exec_ok, pkg_out, duration_ms = run_package_script(
-                    package_path, scripts, command, timeout_sec, allowed_egress,
-                    correlation_id=correlation_id or None,
-                    workspace_id=workspace_id,  # 阶段 4 #5:透传 ws id
+                # 真实执行包内脚本,所有 IO/超时/退出码由 run_package_script 处理。
+                # 放进线程池,避免 subprocess.run 阻塞 FastAPI 事件循环。
+                exec_ok, pkg_out, duration_ms = await run_in_threadpool(
+                    run_package_script,
+                    package_path,
+                    scripts,
+                    command,
+                    timeout_sec,
+                    allowed_egress,
+                    correlation_id or None,
+                    workspace_id,
                 )
                 stdout_lines.append(pkg_out)
                 if "status=needs_instruction" in pkg_out:
@@ -399,8 +438,9 @@ async def execute(request: Request) -> JSONResponse:
                 "egressProxyUp": _egress_proxy.is_up(),
             }
             if exec_ok and package_path:
-                # 执行成功后扫描包内新生成的 Office 制品,合并下载链接
-                harvested = harvest_office_artifact(package_path)
+                # 执行成功后扫描包内新生成的 Office 制品,合并下载链接。
+                # 文件扫描/复制是阻塞 IO,同样放线程池。
+                harvested = await run_in_threadpool(harvest_office_artifact, package_path)
                 if harvested:
                     payload.update(harvested)
                     if harvested.get("downloadPath"):
@@ -424,22 +464,33 @@ async def execute(request: Request) -> JSONResponse:
 
 
 @app.get("/v1/artifacts/{name}")
-def get_artifact(name: str):
-    """按文件名下载制品。
+def get_artifact(name: str, request: Request, token: str = ""):
+    """按文件名下载制品(必须带短时签名或内部 token)。
 
     安全约束:
     - 路径参数必须为扁平文件名,任何 ``..`` / ``/`` / ``\\`` 一律 400。
     - 仅服务 ``artifact_dir()`` 下的文件(避免任意路径读)。
-    - 按扩展名推断 ``Content-Type``(DOCX/PPTX/PDF/兜底 octet-stream)。
-
-    返回 ``FileResponse`` 让浏览器直接下载,无需鉴权(由网关层
-    /x-workspace-id 隔离保证可达性)。
+    - 默认 fail-closed:``token`` 必须是 ``make_artifact_token`` 生成的
+      ``<exp>.<hmac>`` 短时签名;或携带正确的 ``X-QZDA-Internal-Token``。
+      仅当显式设置 ``QZDA_SANDBOX_ARTIFACT_REQUIRE_TOKEN=0`` 时放开(本地调试)。
     """
     from fastapi.responses import FileResponse
 
     safe = Path(name).name
     if safe != name or ".." in name or "/" in name or "\\" in name:
         return JSONResponse(status_code=400, content={"error": "invalid artifact name"})
+    require_token = (
+        os.environ.get("QZDA_SANDBOX_ARTIFACT_REQUIRE_TOKEN", "1").strip().lower()
+        not in ("0", "false", "no")
+    )
+    authorized = verify_artifact_token(safe, token)
+    if not authorized:
+        internal = _internal_token()
+        supplied = (request.headers.get("x-qzda-internal-token") or "").strip()
+        if internal and supplied and hmac.compare_digest(supplied, internal):
+            authorized = True
+    if require_token and not authorized:
+        return JSONResponse(status_code=403, content={"error": "artifact token required"})
     path = artifact_dir() / safe
     if not path.is_file():
         return JSONResponse(status_code=404, content={"error": "artifact not found"})

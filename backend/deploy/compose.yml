@@ -4,12 +4,12 @@
 #           → qzda-gateway 就绪 → 全部 healthy。
 #
 # 端口：
-#   5432  postgres (de/de, db=digital_employee)
-#   6379  redis
-#   8092  qzda-rag     (RAG vector backend)
-#   8093  qzda-sandbox (skill 沙箱运行时,gVisor seccomp unconfined)
-#   8100  qzda-app     (Go 单进程控制面)
-#   8089  qzda-gateway (Python 反向代理,8089 → 8100)
+#   5432  postgres (de/de, db=digital_employee) — 仅绑定 127.0.0.1
+#   6379  redis — 仅绑定 127.0.0.1
+#   8092  qzda-rag     (内部网络 expose,不映射宿主机)
+#   8093  qzda-sandbox (内部网络 expose,不映射宿主机)
+#   8100  qzda-app     (内部网络 expose,仅 gateway 可达)
+#   8089  qzda-gateway (唯一公网入口)
 
 services:
   postgres:
@@ -31,7 +31,9 @@ services:
       - qzda_pg:/var/lib/postgresql/data
       - ./migrations:/docker-entrypoint-initdb.d:ro
     ports:
-      - "5432:5432"
+      # Loopback only: the dev-stack scripts run qzda-app on the host and need
+      # this port; never bind the database to all interfaces.
+      - "127.0.0.1:5432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U de -d digital_employee"]
       interval: 5s
@@ -46,7 +48,7 @@ services:
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "no"]
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -57,7 +59,7 @@ services:
 
   qzda-sandbox:
     build:
-      context: /Users/LIANJIFU/ops/QiZhiDaPartnerPlatform
+      context: ../..
       dockerfile: backend/services/qzda-sandbox/Dockerfile
     image: qzda-sandbox:local
     container_name: qzda-sandbox
@@ -81,10 +83,14 @@ services:
       QZDA_SANDBOX_AUDIT: ${QZDA_SANDBOX_AUDIT:-1}
       QZDA_SANDBOX_RATE_LIMIT_PER_MIN: ${QZDA_SANDBOX_RATE_LIMIT_PER_MIN:-60}
       QZDA_SANDBOX_TRUSTED_KEY_IDS: ${QZDA_SANDBOX_TRUSTED_KEY_IDS:-ed25519:dev-placeholder}
+      # 制品下载必须带签名的短时 URL(或内部 token 调用)。默认 fail-closed。
+      QZDA_SANDBOX_ARTIFACT_REQUIRE_TOKEN: ${QZDA_SANDBOX_ARTIFACT_REQUIRE_TOKEN:-1}
+      QZDA_SANDBOX_INTERNAL_TOKEN: ${QZDA_SANDBOX_INTERNAL_TOKEN:-qzda-internal-dev}
+      QZDA_MODE: ${QZDA_MODE:-dev}
     secrets:
       - skill_run_secret
-    ports:
-      - "8093:8093"
+    expose:
+      - "8093"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8093/healthz')"]
       interval: 10s
@@ -110,7 +116,7 @@ services:
 
   qzda-rag:
     build:
-      context: /Users/LIANJIFU/ops/QiZhiDaPartnerPlatform
+      context: ../..
       dockerfile: backend/services/qzda-rag/Dockerfile
     image: qzda-rag:local
     container_name: qzda-rag
@@ -118,11 +124,14 @@ services:
     environment:
       QZDA_BIND_HOST: "0.0.0.0"
       QZDA_BIND_PORT: "8092"
+      QZDA_MODE: ${QZDA_MODE:-dev}
+      # 内部调用鉴权:非 dev 模式必须配置,否则服务拒绝启动。
+      QZDA_RAG_TOKEN: ${QZDA_RAG_TOKEN:-}
       # pgvector 与控制面共享同一 PG,容器内用服务名 hostname
       QZDA_PGVECTOR_URL: ${QZDA_PGVECTOR_URL:-postgres://de:de@postgres:5432/digital_employee?sslmode=disable}
       PROMETHEUS_MULTIPROC_DIR: /tmp/prom-multiproc
-    ports:
-      - "8092:8092"
+    expose:
+      - "8092"
     healthcheck:
       test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8092/healthz')"]
       interval: 10s
@@ -133,7 +142,7 @@ services:
 
   qzda-app:
     build:
-      context: /Users/LIANJIFU/ops/QiZhiDaPartnerPlatform
+      context: ../..
       dockerfile: backend/cmd/qzda-app/Dockerfile
       args: { CMD: qzda-app }
     image: qzda-app:local
@@ -153,6 +162,9 @@ services:
       QZDA_SANDBOX_RUNTIME_URL: http://qzda-sandbox:8093
       QZDA_RAG_URL: http://qzda-rag:8092
       QZDA_SANDBOX_RUN_SECRET: ${QZDA_SANDBOX_RUN_SECRET:-qzda-skill-run-dev}
+      QZDA_SANDBOX_INTERNAL_TOKEN: ${QZDA_SANDBOX_INTERNAL_TOKEN:-qzda-internal-dev}
+      QZDA_RAG_TOKEN: ${QZDA_RAG_TOKEN:-}
+      QZDA_CORS_ORIGINS: ${QZDA_CORS_ORIGINS:-}
       QZDA_MODE: ${QZDA_MODE:-dev}
       QZDA_DATA_BACKEND: ${QZDA_DATA_BACKEND:-pg}
       QZDA_JWT_SECRET: ${QZDA_JWT_SECRET:-}
@@ -167,8 +179,8 @@ services:
       QZDA_OIDC_CLIENT_ID: ${QZDA_OIDC_CLIENT_ID:-}
       QZDA_OIDC_CLIENT_SECRET: ${QZDA_OIDC_CLIENT_SECRET:-}
       QZDA_OIDC_REDIRECT_URL: ${QZDA_OIDC_REDIRECT_URL:-http://127.0.0.1:8010/login/oidc/callback}
-    ports:
-      - "8100:8100"
+    expose:
+      - "8100"
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://127.0.0.1:8100/healthz"]
       interval: 10s
@@ -179,7 +191,7 @@ services:
 
   qzda-gateway:
     build:
-      context: /Users/LIANJIFU/ops/QiZhiDaPartnerPlatform
+      context: ../..
       dockerfile: backend/services/qzda-gateway/Dockerfile
     image: qzda-gateway:local
     container_name: qzda-gateway

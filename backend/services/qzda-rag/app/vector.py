@@ -4,12 +4,23 @@ pgvector 是单进程 Docker 部署的默认推荐:把向量存在同一个 Post
 不需要额外容器,事务 / 备份 / 复制路径与控制面一致。
 
 Milvus 已下线(commit e88eb2a 删除 deploy/milvus profile 与 infra/milvus/)。
+
+Embedding 策略:
+- 默认:稳定的 64 维 hashing trick(sha256 分桶,跨进程一致),用于本地/演示。
+- 配置 QZDA_EMBEDDING_URL 后:调用 OpenAI-compatible `/embeddings` 接口,
+  维度由 QZDA_EMBEDDING_DIM 指定;远端失败时告警并回退哈希,
+  QZDA_EMBEDDING_REQUIRED=1 时 fail-closed 抛错。
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import os
 import re
+import urllib.error
+import urllib.request
+from functools import lru_cache
 
 DEFAULT_PUBLISHED = [
     {
@@ -29,8 +40,22 @@ DEFAULT_PUBLISHED = [
 ]
 
 _TOKEN = re.compile(r"[\w一-鿿]+", re.UNICODE)
-COLLECTION = "rag_published_docs"
-DIM = 64
+
+
+def _env(name: str, default: str = "") -> str:
+    return (os.environ.get(name) or default).strip()
+
+
+DIM = int(_env("QZDA_EMBEDDING_DIM", "64") or "64")
+if DIM <= 0:
+    raise ValueError("QZDA_EMBEDDING_DIM must be a positive integer")
+COLLECTION = _env("QZDA_RAG_COLLECTION") or (
+    "rag_published_docs" if DIM == 64 else f"rag_published_docs_{DIM}"
+)
+EMBEDDING_URL = _env("QZDA_EMBEDDING_URL")
+EMBEDDING_MODEL = _env("QZDA_EMBEDDING_MODEL", "bge-m3")
+EMBEDDING_API_KEY = _env("QZDA_EMBEDDING_API_KEY")
+EMBEDDING_REQUIRED = _env("QZDA_EMBEDDING_REQUIRED", "0") in ("1", "true", "yes")
 
 
 def tokenize(text: str) -> list[str]:
@@ -38,6 +63,7 @@ def tokenize(text: str) -> list[str]:
 
 
 def embed(text: str) -> dict[str, float]:
+    """Token-count cosine vector used by the in-memory index (lexical fallback)."""
     counts: dict[str, float] = {}
     for t in tokenize(text):
         counts[t] = counts.get(t, 0.0) + 1.0
@@ -45,15 +71,68 @@ def embed(text: str) -> dict[str, float]:
     return {k: v / norm for k, v in counts.items()}
 
 
-def dense_embed(text: str, dim: int = DIM) -> list[float]:
-    """Deterministic hashing trick → fixed-dim unit vector for pgvector."""
+def _stable_bucket(token: str) -> int:
+    """Deterministic 64-bit bucket id; Python's hash() is salted per process."""
+    digest = hashlib.sha256(token.encode("utf-8")).digest()
+    return int.from_bytes(digest[:8], "big")
+
+
+def _hash_embed(text: str, dim: int) -> list[float]:
     vec = [0.0] * dim
     for t in tokenize(text):
-        h = hash(t)
+        h = _stable_bucket(t)
         vec[h % dim] += 1.0
         vec[(h // dim) % dim] += 0.5
     norm = math.sqrt(sum(v * v for v in vec)) or 1.0
     return [v / norm for v in vec]
+
+
+def _remote_embed(text: str) -> list[float] | None:
+    if not EMBEDDING_URL:
+        return None
+    payload = json.dumps({"model": EMBEDDING_MODEL, "input": text}).encode()
+    headers = {"Content-Type": "application/json"}
+    if EMBEDDING_API_KEY:
+        headers["Authorization"] = f"Bearer {EMBEDDING_API_KEY}"
+    req = urllib.request.Request(
+        EMBEDDING_URL.rstrip("/") + "/embeddings",
+        data=payload,
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=float(_env("QZDA_EMBEDDING_TIMEOUT", "10"))) as resp:
+            body = json.loads(resp.read().decode() or "{}")
+        item = (body.get("data") or [{}])[0]
+        vector = item.get("embedding")
+        if isinstance(vector, list) and vector:
+            return [float(v) for v in vector]
+    except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError) as exc:
+        message = f"[rag] embedding provider failed: {exc!r}"
+        if EMBEDDING_REQUIRED:
+            raise RuntimeError(message) from exc
+        print(message + " — falling back to hash embedding", flush=True)
+    return None
+
+
+@lru_cache(maxsize=1024)
+def _cached_embedding(text: str, dim: int) -> tuple[float, ...]:
+    vec = _remote_embed(text)
+    if vec is None:
+        return tuple(_hash_embed(text, dim))
+    if len(vec) != dim:
+        message = f"[rag] embedding dim mismatch: provider={len(vec)} configured={dim}"
+        if EMBEDDING_REQUIRED:
+            raise RuntimeError(message)
+        print(message + " — falling back to hash embedding", flush=True)
+        return tuple(_hash_embed(text, dim))
+    norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+    return tuple(v / norm for v in vec)
+
+
+def dense_embed(text: str, dim: int = DIM) -> list[float]:
+    """Deterministic embedding for pgvector (remote provider or stable hash)."""
+    return list(_cached_embedding(text or "", dim))
 
 
 def cosine(a: dict[str, float], b: dict[str, float]) -> float:
@@ -92,10 +171,12 @@ class VectorIndex:
             by_id[did] = d
         return self.reindex(list(by_id.values()))
 
-    def search(self, query: str, top_k: int = 8) -> list[dict]:
+    def search(self, query: str, top_k: int = 8, workspace_id: str | None = None) -> list[dict]:
         qv = embed(query)
         scored: list[tuple[float, dict]] = []
         for doc, vec in zip(self.docs, self.vectors):
+            if workspace_id and str(doc.get("workspaceId") or "") != workspace_id:
+                continue
             score = cosine(qv, vec)
             q = (query or "").lower()
             if q and score <= 0:
@@ -136,13 +217,24 @@ class PgVectorIndex:
             cur.execute(
                 f"""
                 CREATE TABLE IF NOT EXISTS {COLLECTION} (
-                    id          TEXT PRIMARY KEY,
-                    title       TEXT        NOT NULL,
-                    snippet     TEXT        NOT NULL,
-                    status      TEXT        NOT NULL DEFAULT 'published',
-                    vector      vector({DIM}) NOT NULL,
-                    updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                    id           TEXT PRIMARY KEY,
+                    workspace_id TEXT        NOT NULL DEFAULT '',
+                    title        TEXT        NOT NULL,
+                    snippet      TEXT        NOT NULL,
+                    status       TEXT        NOT NULL DEFAULT 'published',
+                    vector       vector({DIM}) NOT NULL,
+                    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
                 )
+                """
+            )
+            # Older deployments created the table before workspace isolation.
+            cur.execute(
+                f"ALTER TABLE {COLLECTION} ADD COLUMN IF NOT EXISTS workspace_id TEXT NOT NULL DEFAULT ''"
+            )
+            cur.execute(
+                f"""
+                CREATE INDEX IF NOT EXISTS idx_{COLLECTION}_workspace
+                    ON {COLLECTION} (workspace_id)
                 """
             )
         self.reindex(DEFAULT_PUBLISHED)
@@ -156,6 +248,7 @@ class PgVectorIndex:
             rows = [
                 (
                     str(d.get("docId") or d.get("id")),
+                    str(d.get("workspaceId") or ""),
                     str(d.get("title") or "")[:512],
                     str(d.get("snippet") or "")[:2048],
                     "published",
@@ -164,7 +257,8 @@ class PgVectorIndex:
                 for d in published
             ]
             cur.executemany(
-                f"INSERT INTO {COLLECTION} (id, title, snippet, status, vector) VALUES (%s, %s, %s, %s, %s)",
+                f"INSERT INTO {COLLECTION} (id, workspace_id, title, snippet, status, vector)"
+                " VALUES (%s, %s, %s, %s, %s, %s)",
                 rows,
             )
         return len(rows)
@@ -174,9 +268,10 @@ class PgVectorIndex:
         with self.conn.cursor() as cur:
             cur.executemany(
                 f"""
-                INSERT INTO {COLLECTION} (id, title, snippet, status, vector)
-                VALUES (%s, %s, %s, %s, %s)
+                INSERT INTO {COLLECTION} (id, workspace_id, title, snippet, status, vector)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 ON CONFLICT (id) DO UPDATE SET
+                    workspace_id = EXCLUDED.workspace_id,
                     title = EXCLUDED.title,
                     snippet = EXCLUDED.snippet,
                     status = EXCLUDED.status,
@@ -186,6 +281,7 @@ class PgVectorIndex:
                 [
                     (
                         str(d.get("docId") or d.get("id") or ""),
+                        str(d.get("workspaceId") or ""),
                         str(d.get("title") or "")[:512],
                         str(d.get("snippet") or "")[:2048],
                         "published",
@@ -197,18 +293,24 @@ class PgVectorIndex:
             )
         return len(published)
 
-    def search(self, query: str, top_k: int = 8) -> list[dict]:
+    def search(self, query: str, top_k: int = 8, workspace_id: str | None = None) -> list[dict]:
         qvec = dense_embed(query)
+        where = "WHERE workspace_id = %s" if workspace_id else ""
+        params: list[object] = [qvec]
+        if workspace_id:
+            params.append(workspace_id)
+        params.extend([qvec, top_k])
         with self.conn.cursor() as cur:
             cur.execute(
                 f"""
                 SELECT id, title, snippet, status,
                        1 - (vector <=> %s::vector) AS score
                   FROM {COLLECTION}
+                  {where}
                  ORDER BY vector <=> %s::vector
                  LIMIT %s
                 """,
-                (qvec, qvec, top_k),
+                tuple(params),
             )
             rows = cur.fetchall()
         return [
@@ -234,5 +336,6 @@ def build_index() -> tuple[VectorIndex | PgVectorIndex, str]:
             idx = PgVectorIndex(pgvector_url)
             return idx, "pgvector"
         except Exception as exc:  # noqa: BLE001
-            print(f"pgvector unavailable ({exc}), falling back to vector-memory")
+            # 不能静默降级:重启后索引丢失且检索质量变化必须可被运维发现。
+            print(f"[rag] WARNING pgvector unavailable ({exc}), falling back to vector-memory", flush=True)
     return VectorIndex(), "vector-memory"

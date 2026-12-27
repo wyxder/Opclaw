@@ -283,6 +283,16 @@ func skillArtifactExists(storageName string) bool {
 	return err == nil && !st.IsDir()
 }
 
+// sandboxInternalToken returns the shared token used for artifact fetches.
+// Dev default mirrors qzda-sandbox; non-dev deployments must override it.
+func sandboxInternalToken() string {
+	token := strings.TrimSpace(os.Getenv("QZDA_SANDBOX_INTERNAL_TOKEN"))
+	if token == "" {
+		return "qzda-internal-dev"
+	}
+	return token
+}
+
 func fetchSkillArtifactFromRuntime(storageName string) error {
 	storageName = skillArtifactStorageName(storageName)
 	if storageName == "" {
@@ -291,7 +301,14 @@ func fetchSkillArtifactFromRuntime(storageName string) error {
 	client := &http.Client{Timeout: 8 * time.Second}
 	runtimeURL := strings.TrimRight(envOr("QZDA_SANDBOX_RUNTIME_URL", "http://127.0.0.1:8093"), "/")
 	reqURL := runtimeURL + "/v1/artifacts/" + url.PathEscape(storageName)
-	resp, err := client.Get(reqURL)
+	req, err := http.NewRequest(http.MethodGet, reqURL, nil)
+	if err != nil {
+		return err
+	}
+	if token := sandboxInternalToken(); token != "" {
+		req.Header.Set("X-QZDA-Internal-Token", token)
+	}
+	resp, err := client.Do(req)
 	if err != nil {
 		return err
 	}

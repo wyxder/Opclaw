@@ -7,6 +7,8 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"os"
+	"strings"
 	"time"
 )
 
@@ -24,18 +26,27 @@ import (
 //                     → {indexed, backend}
 //   GET  /healthz      → {status, service, mode, backend, indexed}
 type RAGClient struct {
-	URL  string
-	HTTP *http.Client
+	URL   string
+	HTTP  *http.Client
+	Token string
 }
 
 // NewRAGClient builds a client with the project default 2-second
 // timeout. url="" makes every method a no-op (returns nil/0), which
 // preserves the pre-sidecar behaviour for unit tests and dev runs
-// that haven't started qzda-rag.
+// that haven't started qzda-rag. QZDA_RAG_TOKEN is attached when set.
 func NewRAGClient(url string) *RAGClient {
 	return &RAGClient{
-		URL:  url,
-		HTTP: &http.Client{Timeout: 2 * time.Second},
+		URL:   url,
+		HTTP:  &http.Client{Timeout: 2 * time.Second},
+		Token: strings.TrimSpace(os.Getenv("QZDA_RAG_TOKEN")),
+	}
+}
+
+func (c *RAGClient) auth(req *http.Request) {
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+		req.Header.Set("X-QZDA-Internal-Token", c.Token)
 	}
 }
 
@@ -61,6 +72,7 @@ func (c *RAGClient) Retrieve(ctx context.Context, query, ws, corr string, docs [
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	c.auth(req)
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return nil, err
@@ -102,6 +114,7 @@ func (c *RAGClient) Ingest(ctx context.Context, ws string, docs []map[string]any
 			continue
 		}
 		req.Header.Set("Content-Type", "application/json")
+		c.auth(req)
 		resp, err := c.HTTP.Do(req)
 		if err != nil {
 			continue
@@ -137,6 +150,7 @@ func (c *RAGClient) Health(ctx context.Context) (map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	c.auth(req)
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return nil, err

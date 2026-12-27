@@ -18,6 +18,8 @@ import time
 import uuid
 from pathlib import Path
 
+from app.sandbox import make_artifact_token
+
 
 def artifact_dir() -> Path:
     """返回(必要时创建)制品下载目录。
@@ -110,7 +112,7 @@ def harvest_office_artifact(package_path: str, max_age_sec: float = 900) -> dict
         except Exception:
             dest.unlink(missing_ok=True)
             return None
-    download = f"/api/skill-artifacts/{filename}"
+    download = f"/api/skill-artifacts/{filename}?token={make_artifact_token(filename)}"
     return {
         "ok": True,
         "downloadPath": download,

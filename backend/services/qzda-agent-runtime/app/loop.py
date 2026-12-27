@@ -53,6 +53,65 @@ def tool_events(
     return dispatch_tools(tools, **kwargs)
 
 
+def iter_stream_events(
+    *,
+    corr: str,
+    snap_id: str,
+    model_id: str,
+    tools: list[str],
+    user_input: str,
+    provider: str,
+    deltas,
+    snapshot: dict[str, Any] | None = None,
+    retrieve=None,
+) -> Iterator[dict[str, Any]]:
+    """真流式版本:delta 来自上游 LLM 的增量迭代器,边消费边下发。
+
+    事件顺序与 `iter_run_events` 一致(stage → tool → delta* → done),
+    区别是 done.text 由已收到的 delta 拼接得到,而不是预先知道的整段文本。
+    """
+    yield {
+        "type": "stage",
+        "stage": "runtime",
+        "status": "running",
+        "correlationId": corr,
+        "snapshotId": snap_id,
+        "modelId": model_id,
+        "runtimeMode": "remote",
+        "streaming": True,
+    }
+    for ev in tool_events(
+        tools, corr=corr, snap_id=snap_id, user_input=user_input, snapshot=snapshot, retrieve=retrieve
+    ):
+        yield ev
+    parts: list[str] = []
+    for chunk in deltas:
+        text = str(chunk or "")
+        if not text:
+            continue
+        parts.append(text)
+        yield {
+            "type": "delta",
+            "stage": "runtime",
+            "text": text,
+            "correlationId": corr,
+            "snapshotId": snap_id,
+            "modelId": model_id,
+        }
+    yield {
+        "type": "done",
+        "stage": "done",
+        "text": "".join(parts),
+        "correlationId": corr,
+        "snapshotId": snap_id,
+        "modelId": model_id,
+        "mode": "direct",
+        "runtimeMode": "remote",
+        "provider": provider,
+        "streaming": True,
+    }
+
+
 def iter_run_events(
     *,
     corr: str,
